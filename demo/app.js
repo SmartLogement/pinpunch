@@ -90,7 +90,7 @@
       thisWeek: 'This week',
       lastWeek: 'Last week',
       allTime: 'Last 14 days',
-      xlsx: 'Download Excel timesheet',
+      xlsx: 'Download as Excel',
       xlsxBusy: 'Making your Excel file\u2026',
       xlsxDone: 'Excel timesheet downloaded.',
       xlsxFail: 'Couldn\u2019t make the Excel file. Try the CSV instead.',
@@ -190,7 +190,7 @@
       thisWeek: 'Cette semaine',
       lastWeek: 'Semaine derni\u00e8re',
       allTime: '14 derniers jours',
-      xlsx: 'T\u00e9l\u00e9charger la feuille de temps Excel',
+      xlsx: 'T\u00e9l\u00e9charger en Excel',
       xlsxBusy: 'Cr\u00e9ation du fichier Excel\u2026',
       xlsxDone: 'Feuille de temps Excel t\u00e9l\u00e9charg\u00e9e.',
       xlsxFail: 'Impossible de cr\u00e9er le fichier Excel. Essayez le CSV.',
@@ -474,7 +474,8 @@
       html += '<div class="stats"><div class="stat"><div class="n">' + openIds.length + '</div><div class="t">' + esc(t('onNow')) + '</div></div>' +
         '<div class="stat"><div class="n">' + fmtHours(wh) + '</div><div class="t">' + esc(t('weekHours')) + '</div></div>' +
         '<div class="stat"><div class="n">' + week.length + '</div><div class="t">' + esc(t('shiftsWeek')) + '</div></div>' +
-        '<div class="stat"><div class="n">' + fl + '</div><div class="t">' + esc(t('flagged')) + '</div></div></div>';
+        '<div class="stat"><div class="n">' + fl + '</div><div class="t">' + esc(t('flagged')) + '</div></div></div>' +
+        '<button class="btn" id="xlsxBtn" type="button" style="margin:0 0 14px">' + esc(t('xlsx')) + '</button>';
       html += '<section class="card"><h3>' + esc(t('onNow')) + '</h3>';
       html += openIds.length ? '<ul class="list">' + openIds.map(function (id) {
         var o = db.open[id], w = worker(id), s = site(o.siteId);
@@ -493,9 +494,9 @@
         '<div><label for="fPeriod">' + esc(t('period')) + '</label><select id="fPeriod">' +
         [['this', 'thisWeek'], ['last', 'lastWeek'], ['all', 'allTime']].map(function (p) { return '<option value="' + p[0] + '"' + (filters.period === p[0] ? ' selected' : '') + '>' + esc(t(p[1])) + '</option>'; }).join('') +
         '</select></div></div>' +
+        '<button class="btn" id="xlsxBtn" type="button">' + esc(t('xlsx')) + '</button>' +
         '<div class="topbar" style="margin-top:14px"><b>' + list.length + ' \u00b7 ' + esc(t('total')) + ': ' + fmtHours(total) + ' h</b></div>' +
         (list.length ? '<ul class="list">' + list.map(entryRow).join('') + '</ul>' : '<p class="muted">' + esc(t('none')) + '</p>') +
-        '<button class="btn" id="xlsxBtn" type="button">' + esc(t('xlsx')) + '</button>' +
         '<button class="btn secondary" id="csvBtn" type="button">' + esc(t('csv')) + '</button></section>';
     } else if (ownerTab === 'team') {
       html += '<section class="card"><h3>' + esc(t('tabTeam')) + '</h3><ul class="list">' + db.workers.map(function (w) {
@@ -618,7 +619,7 @@
   function downloadXlsx() {
     var btn = el('xlsxBtn'); btn.disabled = true; toast(t('xlsxBusy'));
     var ready = (window.ExcelJS ? Promise.resolve() : loadScript('vendor/exceljs-4.4.0.min.js'))
-      .then(function () { return window.PinPunchXlsx ? null : loadScript('xlsx.js?v=1'); });
+      .then(function () { return window.PinPunchXlsx ? null : loadScript('xlsx.js?v=3'); });
     ready.then(function () {
       var rows = filteredEntries().map(function (e) {
         var w = worker(e.workerId);
@@ -726,8 +727,8 @@
         el('fWorker').onchange = function () { filters.worker = this.value; render(); };
         el('fPeriod').onchange = function () { filters.period = this.value; render(); };
         el('csvBtn').onclick = downloadCsv;
-        el('xlsxBtn').onclick = downloadXlsx;
       }
+      if (el('xlsxBtn')) el('xlsxBtn').onclick = downloadXlsx;
       Array.prototype.forEach.call(document.querySelectorAll('[data-newpin]'), function (b) {
         b.onclick = function () {
           var w = worker(b.getAttribute('data-newpin')); var used = db.workers.map(function (x) { return x.pin; }).concat([db.ownerPin]);
