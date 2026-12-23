@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PinPunch demo</title>
+<meta name="description" content="Try PinPunch: workers punch in with a PIN at the client site, and the owner sees every shift.">
+<meta name="theme-color" content="#4a7a68">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=4">
+</head>
+<body>
+<div class="banner" id="banner">Demo with made-up people and sites. Data stays in this browser only. <a href="../">Back to PinPunch</a></div>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="logo" aria-hidden="true">PP</div>
+    <div>
+      <h1 id="heroTitle">PinPunch</h1>
+      <p id="heroSub">Hours log</p>
+    </div>
+    <div class="spacer"></div>
+    <button class="lang" id="langBtn" type="button">FR</button>
+  </div>
+</header>
+<main id="app" aria-live="polite"><section class="card"><div class="topbar"><h2>Owner dashboard</h2><button class="btn small secondary" id="signOut" type="button">Exit dashboard</button></div></section><div class="tabs" role="tablist"><button type="button" role="tab" data-tab="today" class="">Today</button><button type="button" role="tab" data-tab="hours" class="">Hours</button><button type="button" role="tab" data-tab="team" class="on">Team &amp; PINs</button><button type="button" role="tab" data-tab="sites" class="">Sites</button></div><section class="card"><h3>Team &amp; PINs</h3><ul class="list grid2"><li><div class="l"><div>Maria Santos</div><div class="muted">Personal support worker · PIN <b>1010</b></div></div><div class="r"><button class="btn small secondary" data-newpin="w1" type="button">New PIN</button></div></li><li><div class="l"><div>James Okafor</div><div class="muted">Cleaner · PIN <b>2020</b></div></div><div class="r"><button class="btn small secondary" data-newpin="w2" type="button">New PIN</button></div></li><li><div class="l"><div>Sophie Tremblay</div><div class="muted">Electrician · PIN <b>3030</b></div></div><div class="r"><button class="btn small secondary" data-newpin="w3" type="button">New PIN</button></div></li><li><div class="l"><div>Daniel Nguyen</div><div class="muted">Security guard · PIN <b>4040</b></div></div><div class="r"><button class="btn small secondary" data-newpin="w4" type="button">New PIN</button></div></li><li><div class="l"><div>Aisha Rahman</div><div class="muted">Landscaper · PIN <b>5050</b></div></div><div class="r"><button class="btn small secondary" data-newpin="w5" type="button">New PIN</button></div></li></ul></section><button class="btn secondary" id="resetBtn" type="button">Reset demo</button><p class="footer">PinPunch demo · <a href="../">Back to PinPunch</a></p></main>
+
+
+
+
+</body></html>

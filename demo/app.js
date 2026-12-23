@@ -380,24 +380,24 @@
   }
 
   function loginView() {
-    return '<section class="card"><h2>' + esc(t('welcome')) + '</h2><p class="sub">' + esc(t('welcomeSub')) + '</p>' +
+    return '<div class="cols login-cols"><div><section class="card"><h2>' + esc(t('welcome')) + '</h2><p class="sub">' + esc(t('welcomeSub')) + '</p>' +
       '<label for="name">' + esc(t('yourName')) + '</label>' +
       '<div class="combo"><input id="name" type="text" autocomplete="off" placeholder="' + esc(t('namePh')) + '"><div id="comboList" class="combo-list hidden" role="listbox"></div></div>' +
       pinBlock('yourPin') +
       '<div id="loginErr" class="status bad hidden"></div>' +
       '<button class="btn" id="continueBtn" type="button">' + esc(t('cont')) + '</button></section>' +
       '<button class="soft" id="forgotBtn" type="button">' + esc(t('forgot')) + '</button>' +
-      '<button class="linkbtn" id="ownerLinkBtn" type="button">' + esc(t('ownerLink')) + '</button>' +
-      '<section class="card" style="margin-top:14px">' + demoPinsBox(false) + '</section>';
+      '<button class="linkbtn" id="ownerLinkBtn" type="button">' + esc(t('ownerLink')) + '</button></div>' +
+      '<div><section class="card pins-card">' + demoPinsBox(false) + '</section></div></div>';
   }
 
   function ownerLoginView() {
-    return '<section class="card"><h2>' + esc(t('ownerTitle')) + '</h2><p class="sub">' + esc(t('ownerSub')) + '</p>' +
+    return '<div class="narrow"><section class="card"><h2>' + esc(t('ownerTitle')) + '</h2><p class="sub">' + esc(t('ownerSub')) + '</p>' +
       pinBlock('ownerPin') +
       '<div id="loginErr" class="status bad hidden"></div>' +
       '<button class="btn" id="ownerContinue" type="button">' + esc(t('cont')) + '</button>' +
       '<button class="linkbtn" id="backStaff" type="button">' + esc(t('backToStaff')) + '</button>' +
-      '<div style="margin-top:12px">' + demoPinsBox(true) + '</div></section>';
+      '<div style="margin-top:12px">' + demoPinsBox(true) + '</div></section></div>';
   }
 
   function workerView() {
@@ -407,7 +407,7 @@
       '<button class="btn small secondary" id="signOut" type="button">' + esc(t('signOut')) + '</button></div>' +
       '<p class="sub" style="margin:0">' + esc(w.role[lang]) + '</p></section>';
 
-    html += '<section class="card" id="punchCard">';
+    html += '<div class="cols"><div><section class="card" id="punchCard">';
     if (open) {
       var s = site(open.siteId);
       html += '<h3>' + esc(t('onShift', { site: s.name })) + '</h3>' +
@@ -435,7 +435,7 @@
       '<div><label for="mEnd">' + esc(t('end')) + '</label><input id="mEnd" type="time"></div></div>' +
       '<label for="mBreak">' + esc(t('breakMin')) + '</label><input id="mBreak" type="number" min="0" step="5" value="0" inputmode="numeric">' +
       '<label for="mNotes">' + esc(t('notes')) + '</label><textarea id="mNotes" placeholder="' + esc(t('notesPh')) + '"></textarea>' +
-      '<button class="btn" id="mSubmit" type="button">' + esc(t('submit')) + '</button></details></section>';
+      '<button class="btn" id="mSubmit" type="button">' + esc(t('submit')) + '</button></details></section></div><div>';
 
     var mine = db.entries.filter(function (e) { return e.workerId === w.id && inWeek(e.date, 0); })
       .sort(function (a, b) { return (b.date + b.start).localeCompare(a.date + a.start); });
@@ -445,7 +445,7 @@
       return '<li><div class="l"><div>' + esc(fmtDate(e.date)) + ' \u00b7 ' + esc(site(e.siteId).name) + '</div><div class="muted">' + esc(fmtTime(e.start)) + ' \u2013 ' + esc(fmtTime(e.end)) + '</div></div>' +
         '<div class="r"><div><b>' + fmtHours(entryHours(e)) + ' h</b></div>' + pill(e.inCheck, e.method) + '</div></li>';
     }).join('') + '</ul>' : '<p class="muted">' + esc(t('none')) + '</p>';
-    html += '</section>';
+    html += '</section></div></div>';
     return html;
   }
 
@@ -476,16 +476,14 @@
         '<div class="stat"><div class="n">' + week.length + '</div><div class="t">' + esc(t('shiftsWeek')) + '</div></div>' +
         '<div class="stat"><div class="n">' + fl + '</div><div class="t">' + esc(t('flagged')) + '</div></div></div>' +
         '<button class="btn" id="xlsxBtn" type="button" style="margin:0 0 14px">' + esc(t('xlsx')) + '</button>';
-      html += '<section class="card"><h3>' + esc(t('onNow')) + '</h3>';
+      html += '<div class="cols"><section class="card"><h3>' + esc(t('onNow')) + '</h3>';
       html += openIds.length ? '<ul class="list">' + openIds.map(function (id) {
         var o = db.open[id], w = worker(id), s = site(o.siteId);
         return '<li><div class="l"><div>' + esc(w.name) + '</div><div class="muted">' + esc(s.name) + ' \u00b7 ' + esc(t('since', { time: fmtTs(o.startTs) })) + '</div></div><div class="r">' + pill(o.inCheck, o.method) + '</div></li>';
       }).join('') + '</ul>' : '<p class="muted">' + esc(t('nobodyOn')) + '</p>';
       html += '</section>';
       var today = db.entries.filter(function (e) { return e.date === ymd(new Date()); });
-      if (today.length) {
-        html += '<section class="card"><h3>' + esc(t('todayDone')) + '</h3><ul class="list">' + today.map(entryRow).join('') + '</ul></section>';
-      }
+      html += '<section class="card"><h3>' + esc(t('todayDone')) + '</h3>' + (today.length ? '<ul class="list">' + today.map(entryRow).join('') + '</ul>' : '<p class="muted">' + esc(t('none')) + '</p>') + '</section></div>';
     } else if (ownerTab === 'hours') {
       var list = filteredEntries();
       var total = list.reduce(function (s, e) { return s + entryHours(e); }, 0);
@@ -494,17 +492,18 @@
         '<div><label for="fPeriod">' + esc(t('period')) + '</label><select id="fPeriod">' +
         [['this', 'thisWeek'], ['last', 'lastWeek'], ['all', 'allTime']].map(function (p) { return '<option value="' + p[0] + '"' + (filters.period === p[0] ? ' selected' : '') + '>' + esc(t(p[1])) + '</option>'; }).join('') +
         '</select></div></div>' +
-        '<button class="btn" id="xlsxBtn" type="button">' + esc(t('xlsx')) + '</button>' +
+        '<div class="toolbar"><button class="btn" id="xlsxBtn" type="button">' + esc(t('xlsx')) + '</button>' +
+        '<button class="btn secondary only-wide-inline" id="csvBtnTop" type="button">' + esc(t('csv')) + '</button></div>' +
         '<div class="topbar" style="margin-top:14px"><b>' + list.length + ' \u00b7 ' + esc(t('total')) + ': ' + fmtHours(total) + ' h</b></div>' +
-        (list.length ? '<ul class="list">' + list.map(entryRow).join('') + '</ul>' : '<p class="muted">' + esc(t('none')) + '</p>') +
-        '<button class="btn secondary" id="csvBtn" type="button">' + esc(t('csv')) + '</button></section>';
+        (list.length ? '<div class="only-wide">' + hoursTable(list) + '</div><ul class="list only-narrow">' + list.map(entryRow).join('') + '</ul>' : '<p class="muted">' + esc(t('none')) + '</p>') +
+        '<button class="btn secondary only-narrow" id="csvBtn" type="button">' + esc(t('csv')) + '</button></section>';
     } else if (ownerTab === 'team') {
-      html += '<section class="card"><h3>' + esc(t('tabTeam')) + '</h3><ul class="list">' + db.workers.map(function (w) {
+      html += '<section class="card"><h3>' + esc(t('tabTeam')) + '</h3><ul class="list grid2">' + db.workers.map(function (w) {
         return '<li><div class="l"><div>' + esc(w.name) + '</div><div class="muted">' + esc(w.role[lang]) + ' \u00b7 ' + esc(t('pin')) + ' <b>' + esc(w.pin) + '</b></div></div>' +
           '<div class="r"><button class="btn small secondary" data-newpin="' + w.id + '" type="button">' + esc(t('newPin')) + '</button></div></li>';
       }).join('') + '</ul></section>';
     } else if (ownerTab === 'sites') {
-      html += '<section class="card"><h3>' + esc(t('tabSites')) + '</h3><p class="sub">' + esc(t('sitesSub', { radius: RADIUS_M })) + '</p><ul class="list">' + db.sites.map(function (s) {
+      html += '<section class="card"><h3>' + esc(t('tabSites')) + '</h3><p class="sub">' + esc(t('sitesSub', { radius: RADIUS_M })) + '</p><ul class="list grid2">' + db.sites.map(function (s) {
         return '<li><div class="l"><div>' + esc(s.name) + '</div><div class="muted">' + esc(s.area[lang]) + ' \u00b7 ' + s.lat.toFixed(4) + ', ' + s.lng.toFixed(4) + '</div></div>' +
           '<div class="r"><button class="btn small secondary" data-movesite="' + s.id + '" type="button">' + esc(t('moveHere')) + '</button></div></li>';
       }).join('') + '</ul></section>';
@@ -512,6 +511,14 @@
     html += '<button class="btn secondary" id="resetBtn" type="button">' + esc(t('reset')) + '</button>';
     html += '<p class="footer">' + esc(t('footer')) + ' \u00b7 <a href="../">' + esc(t('back')) + '</a></p>';
     return html;
+  }
+
+  function hoursTable(list) {
+    return '<div class="tblwrap"><table class="tbl"><thead><tr><th>' + esc(t('worker')) + '</th><th>' + esc(t('date')) + '</th><th>' + esc(t('site')) + '</th><th>' + esc(t('inAt')) + '</th><th>' + esc(t('outAt')) + '</th><th class="num">' + esc(t('breakMin')) + '</th><th class="num">' + esc(t('hours')) + '</th><th>' + esc(t('site')) + ' \u2713</th><th>' + esc(t('notes')) + '</th></tr></thead><tbody>' +
+      list.map(function (e) {
+        return '<tr><td><b>' + esc(worker(e.workerId).name) + '</b></td><td>' + esc(fmtDate(e.date)) + '</td><td>' + esc(site(e.siteId).name) + '</td><td>' + esc(fmtTime(e.start)) + '</td><td>' + esc(fmtTime(e.end)) +
+          '</td><td class="num">' + (+e.breakMin || 0) + '</td><td class="num"><b>' + fmtHours(entryHours(e)) + '</b></td><td>' + pill(e.inCheck, e.method) + '</td><td class="muted">' + esc(e.notes || '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
   }
 
   function entryRow(e) {
@@ -619,7 +626,7 @@
   function downloadXlsx() {
     var btn = el('xlsxBtn'); btn.disabled = true; toast(t('xlsxBusy'));
     var ready = (window.ExcelJS ? Promise.resolve() : loadScript('vendor/exceljs-4.4.0.min.js'))
-      .then(function () { return window.PinPunchXlsx ? null : loadScript('xlsx.js?v=3'); });
+      .then(function () { return window.PinPunchXlsx ? null : loadScript('xlsx.js?v=4'); });
     ready.then(function () {
       var rows = filteredEntries().map(function (e) {
         var w = worker(e.workerId);
@@ -727,6 +734,7 @@
         el('fWorker').onchange = function () { filters.worker = this.value; render(); };
         el('fPeriod').onchange = function () { filters.period = this.value; render(); };
         el('csvBtn').onclick = downloadCsv;
+        if (el('csvBtnTop')) el('csvBtnTop').onclick = downloadCsv;
       }
       if (el('xlsxBtn')) el('xlsxBtn').onclick = downloadXlsx;
       Array.prototype.forEach.call(document.querySelectorAll('[data-newpin]'), function (b) {
