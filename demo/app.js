@@ -285,7 +285,9 @@
   function load() {
     try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) { db = null; }
     if (!db || !db.workers || !db.sites) { db = makeSample(); save(); }
-    lang = localStorage.getItem(LANG_KEY) || ((navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en');
+    var q = (location.search.match(/[?&]lang=(en|fr)/) || [])[1];
+    if (q) { try { localStorage.setItem(LANG_KEY, q); } catch (e) {} }
+    lang = q || localStorage.getItem(LANG_KEY) || ((navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en');
     try { session = JSON.parse(sessionStorage.getItem(STORE + '-session')); } catch (e) { session = null; }
     if (session) view = session.owner ? 'owner' : 'worker';
   }

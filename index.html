@@ -154,7 +154,8 @@ html[lang="fr"] [data-fr]{display:revert}
 <script>
 (function(){
   var KEY='pinpunch-lang';
-  var lang=localStorage.getItem(KEY)||((navigator.language||'en').slice(0,2)==='fr'?'fr':'en');
+  var q=(location.search.match(/[?&]lang=(en|fr)/)||[])[1];if(q){try{localStorage.setItem(KEY,q);}catch(e){}}
+  var lang=q||localStorage.getItem(KEY)||((navigator.language||'en').slice(0,2)==='fr'?'fr':'en');
   var btn=document.getElementById('lang');
   function apply(){document.documentElement.lang=lang;btn.textContent=lang==='fr'?'EN':'FR';
     document.title=lang==='fr'?'PinPunch : les heures de votre \u00e9quipe sur chaque chantier':'PinPunch: staff hours from every job site';}
