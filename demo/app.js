@@ -90,7 +90,11 @@
       thisWeek: 'This week',
       lastWeek: 'Last week',
       allTime: 'Last 14 days',
-      csv: 'Download timesheet (CSV)',
+      xlsx: 'Download Excel timesheet',
+      xlsxBusy: 'Making your Excel file\u2026',
+      xlsxDone: 'Excel timesheet downloaded.',
+      xlsxFail: 'Couldn\u2019t make the Excel file. Try the CSV instead.',
+      csv: 'Download CSV',
       pin: 'PIN',
       newPin: 'New PIN',
       newPinToast: 'New PIN for {name}: {pin}',
@@ -186,7 +190,11 @@
       thisWeek: 'Cette semaine',
       lastWeek: 'Semaine derni\u00e8re',
       allTime: '14 derniers jours',
-      csv: 'T\u00e9l\u00e9charger la feuille de temps (CSV)',
+      xlsx: 'T\u00e9l\u00e9charger la feuille de temps Excel',
+      xlsxBusy: 'Cr\u00e9ation du fichier Excel\u2026',
+      xlsxDone: 'Feuille de temps Excel t\u00e9l\u00e9charg\u00e9e.',
+      xlsxFail: 'Impossible de cr\u00e9er le fichier Excel. Essayez le CSV.',
+      csv: 'T\u00e9l\u00e9charger en CSV',
       pin: 'NIP',
       newPin: 'Nouveau NIP',
       newPinToast: 'Nouveau NIP pour {name} : {pin}',
@@ -487,6 +495,7 @@
         '</select></div></div>' +
         '<div class="topbar" style="margin-top:14px"><b>' + list.length + ' \u00b7 ' + esc(t('total')) + ': ' + fmtHours(total) + ' h</b></div>' +
         (list.length ? '<ul class="list">' + list.map(entryRow).join('') + '</ul>' : '<p class="muted">' + esc(t('none')) + '</p>') +
+        '<button class="btn" id="xlsxBtn" type="button">' + esc(t('xlsx')) + '</button>' +
         '<button class="btn secondary" id="csvBtn" type="button">' + esc(t('csv')) + '</button></section>';
     } else if (ownerTab === 'team') {
       html += '<section class="card"><h3>' + esc(t('tabTeam')) + '</h3><ul class="list">' + db.workers.map(function (w) {
@@ -597,6 +606,37 @@
     document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   }
 
+  function loadScript(src) {
+    return new Promise(function (ok, bad) {
+      var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+    });
+  }
+  function periodLabel() {
+    var p = filters.period === 'this' ? t('thisWeek') : filters.period === 'last' ? t('lastWeek') : t('allTime');
+    return filters.worker === 'all' ? p + ' \u00b7 ' + t('all') : p + ' \u00b7 ' + worker(filters.worker).name;
+  }
+  function downloadXlsx() {
+    var btn = el('xlsxBtn'); btn.disabled = true; toast(t('xlsxBusy'));
+    var ready = (window.ExcelJS ? Promise.resolve() : loadScript('vendor/exceljs-4.4.0.min.js'))
+      .then(function () { return window.PinPunchXlsx ? null : loadScript('xlsx.js?v=1'); });
+    ready.then(function () {
+      var rows = filteredEntries().map(function (e) {
+        var w = worker(e.workerId);
+        var chk = e.method === 'manual' ? 'manual' : (!e.inCheck ? 'none' : (e.inCheck.ok ? 'at' : 'off'));
+        return { date: e.date, worker: w.name, role: w.role[lang], site: site(e.siteId).name, start: e.start, end: e.end,
+          breakMin: +e.breakMin || 0, hours: entryHours(e), check: chk, dist: e.inCheck ? e.inCheck.dist : null, notes: e.notes || '' };
+      });
+      var wb = window.PinPunchXlsx.buildTimesheet(window.ExcelJS, rows, { lang: lang, periodLabel: periodLabel(), generated: new Date() });
+      return wb.xlsx.writeBuffer();
+    }).then(function (buf) {
+      var blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = (lang === 'fr' ? 'pinpunch-feuille-de-temps-' : 'pinpunch-timesheet-') + ymd(new Date()) + '.xlsx';
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      toast(t('xlsxDone'));
+    }).catch(function () { toast(t('xlsxFail')); }).then(function () { var b = el('xlsxBtn'); if (b) b.disabled = false; });
+  }
+
   // ---------- Wiring ----------
   var timerInt;
   function bindPin(onFull) {
@@ -686,6 +726,7 @@
         el('fWorker').onchange = function () { filters.worker = this.value; render(); };
         el('fPeriod').onchange = function () { filters.period = this.value; render(); };
         el('csvBtn').onclick = downloadCsv;
+        el('xlsxBtn').onclick = downloadXlsx;
       }
       Array.prototype.forEach.call(document.querySelectorAll('[data-newpin]'), function (b) {
         b.onclick = function () {
