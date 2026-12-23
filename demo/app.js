@@ -107,6 +107,8 @@
       outAt: 'Out',
       hours: 'Hours',
       footer: 'PinPunch demo',
+      siteCol: 'Site',
+      checkCol: 'Location check',
       geoNo: 'This browser can\u2019t share its location.'
     },
     fr: {
@@ -207,6 +209,8 @@
       outAt: 'D\u00e9part',
       hours: 'Heures',
       footer: 'D\u00e9mo PinPunch',
+      siteCol: 'Site',
+      checkCol: 'V\u00e9rification',
       geoNo: 'Ce navigateur ne peut pas partager sa position.'
     }
   };
@@ -514,7 +518,7 @@
   }
 
   function hoursTable(list) {
-    return '<div class="tblwrap"><table class="tbl"><thead><tr><th>' + esc(t('worker')) + '</th><th>' + esc(t('date')) + '</th><th>' + esc(t('site')) + '</th><th>' + esc(t('inAt')) + '</th><th>' + esc(t('outAt')) + '</th><th class="num">' + esc(t('breakMin')) + '</th><th class="num">' + esc(t('hours')) + '</th><th>' + esc(t('site')) + ' \u2713</th><th>' + esc(t('notes')) + '</th></tr></thead><tbody>' +
+    return '<div class="tblwrap"><table class="tbl"><thead><tr><th>' + esc(t('worker')) + '</th><th>' + esc(t('date')) + '</th><th>' + esc(t('siteCol')) + '</th><th>' + esc(t('inAt')) + '</th><th>' + esc(t('outAt')) + '</th><th class="num">' + esc(t('breakMin')) + '</th><th class="num">' + esc(t('hours')) + '</th><th>' + esc(t('checkCol')) + '</th><th>' + esc(t('notes')) + '</th></tr></thead><tbody>' +
       list.map(function (e) {
         return '<tr><td><b>' + esc(worker(e.workerId).name) + '</b></td><td>' + esc(fmtDate(e.date)) + '</td><td>' + esc(site(e.siteId).name) + '</td><td>' + esc(fmtTime(e.start)) + '</td><td>' + esc(fmtTime(e.end)) +
           '</td><td class="num">' + (+e.breakMin || 0) + '</td><td class="num"><b>' + fmtHours(entryHours(e)) + '</b></td><td>' + pill(e.inCheck, e.method) + '</td><td class="muted">' + esc(e.notes || '') + '</td></tr>';
@@ -626,7 +630,7 @@
   function downloadXlsx() {
     var btn = el('xlsxBtn'); btn.disabled = true; toast(t('xlsxBusy'));
     var ready = (window.ExcelJS ? Promise.resolve() : loadScript('vendor/exceljs-4.4.0.min.js'))
-      .then(function () { return window.PinPunchXlsx ? null : loadScript('xlsx.js?v=4'); });
+      .then(function () { return window.PinPunchXlsx ? null : loadScript('xlsx.js?v=5'); });
     ready.then(function () {
       var rows = filteredEntries().map(function (e) {
         var w = worker(e.workerId);
