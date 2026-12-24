@@ -139,7 +139,10 @@
       rate: 'Rate ($/h)', regular: 'Regular', regPay: 'Regular pay', otPay: 'Overtime pay', totalPay: 'Total pay',
       rateNote: 'Type each worker\u2019s hourly rate once. It\u2019s saved for next time.',
       otWeeks: 'Weeks with overtime', otWeekRow: 'Week of {date} \u00b7 {h} h ({ot} h overtime)', noOt: 'Nobody went past {n} hours in a week.',
-      payByWorker: 'Pay by worker', perHour: '/h', payRate: 'Pay rate'
+      payByWorker: 'Pay by worker', perHour: '/h', payRate: 'Pay rate',
+      teamWeek: 'Team hours per week', hoursByWorker: 'Hours by worker', dayByDay: 'Day by day', otLine: '{n} h overtime line',
+      shareClient: 'Share of hours by client', costBySite: 'Hours and cost by site', glance: 'All jobs at a glance', plannedMark: 'Plan',
+      payMix: 'Regular and overtime pay', hoursOtWeek: 'Hours per week, overtime in red', regHours: 'Regular hours', otHours: 'Overtime hours', details: 'Details'
     },
     fr: {
       banner: 'D\u00e9mo avec des personnes et des sites fictifs. Les donn\u00e9es restent dans ce navigateur.',
@@ -269,7 +272,10 @@
       rate: 'Taux ($/h)', regular: 'Normales', regPay: 'Paie normale', otPay: 'Paie heures sup.', totalPay: 'Paie totale',
       rateNote: 'Inscrivez le taux horaire de chaque employ\u00e9 une seule fois. Il est gard\u00e9 pour la prochaine fois.',
       otWeeks: 'Semaines avec heures sup.', otWeekRow: 'Semaine du {date} \u00b7 {h} h ({ot} h sup.)', noOt: 'Personne n\u2019a d\u00e9pass\u00e9 {n} heures dans une semaine.',
-      payByWorker: 'Paie par employ\u00e9', perHour: '/h', payRate: 'Taux horaire'
+      payByWorker: 'Paie par employ\u00e9', perHour: '/h', payRate: 'Taux horaire',
+      teamWeek: 'Heures de l\u2019\u00e9quipe par semaine', hoursByWorker: 'Heures par employ\u00e9', dayByDay: 'Jour par jour', otLine: 'Seuil de {n} h',
+      shareClient: 'Part des heures par client', costBySite: 'Heures et co\u00fbt par site', glance: 'Tous les contrats d\u2019un coup d\u2019\u0153il', plannedMark: 'Plan',
+      payMix: 'Paie normale et heures sup.', hoursOtWeek: 'Heures par semaine, heures sup. en rouge', regHours: 'Heures normales', otHours: 'Heures sup.', details: 'D\u00e9tails'
     }
   };
 
@@ -727,6 +733,42 @@
     });
   }
 
+  var WORKER_COLORS = ['#4a7a68', '#2f7fc1', '#8e6bbf', '#e09a2b', '#3b9aa0', '#c0574f'];
+  function workerColor(w) { var i = db.workers.indexOf(w); return WORKER_COLORS[(i < 0 ? 0 : i) % WORKER_COLORS.length]; }
+  // Donut chart: segs [{ label, value, color }]
+  function donut(segs, big, small) {
+    var total = sumOf(segs, function (x) { return x.value; }) || 1, r = 52, c = 2 * Math.PI * r, off = 0;
+    var arcs = segs.filter(function (x) { return x.value > 0; }).map(function (x) {
+      var len = x.value / total * c, a = '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + x.color + '" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + (c - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' + esc(x.label) + '</title></circle>';
+      off += len; return a;
+    }).join('');
+    return '<div class="donut-wrap"><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="' + esc(segs.map(function (x) { return x.label + ' ' + pctTxt(x.value / total); }).join(', ')) + '">' +
+      '<g transform="rotate(-90 70 70)"><circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#e8eeeb" stroke-width="22"/>' + arcs + '</g>' +
+      '<text x="70" y="68" text-anchor="middle" class="d-big">' + esc(big) + '</text><text x="70" y="86" text-anchor="middle" class="d-small">' + esc(small) + '</text></svg>' +
+      '<ul class="dlegend">' + segs.map(function (x) {
+        return '<li><i class="dot" style="background:' + x.color + '"></i><span>' + esc(x.label) + '</span><b>' + pctTxt(x.value / total) + '</b>' + (x.note ? '<em>' + esc(x.note) + '</em>' : '') + '</li>';
+      }).join('') + '</ul></div>';
+  }
+  // Stacked columns: cols [{ label, segs:[{ v, color, title }] }], legend [{ label, color }], line: optional value for a dashed guide
+  function columns(cols, legend) {
+    var max = Math.max.apply(null, cols.map(function (c) { return sumOf(c.segs, function (x) { return x.v; }); })) || 1;
+    return '<div class="vchart">' + cols.map(function (c) {
+      var tot = sumOf(c.segs, function (x) { return x.v; });
+      return '<div class="vcol"><div class="vval">' + (tot ? Math.round(tot) : '') + '</div><div class="vstack">' + c.segs.map(function (x) {
+        return x.v ? '<i style="height:' + (x.v / max * 100).toFixed(2) + '%;background:' + x.color + '" title="' + esc(x.title || '') + '"></i>' : '';
+      }).join('') + '</div><div class="vlab">' + esc(c.label) + '</div></div>';
+    }).join('') + '</div>' + (legend ? '<div class="legend">' + legend.map(function (l) { return '<span><i class="dot" style="background:' + l.color + '"></i>' + esc(l.label) + '</span>'; }).join('') + '</div>' : '');
+  }
+  // Horizontal bars per worker with an overtime line: rows [{ name, total, ot, color }]
+  function otBars(rows, lim, max) {
+    return '<div class="otbars">' + rows.map(function (r) {
+      var reg = r.total - r.ot;
+      return '<div class="sbar wide"><span>' + esc(r.name) + '</span><div class="bar tall"><i style="width:' + (reg / max * 100).toFixed(1) + '%;background:' + (r.color || 'var(--green)') + '"></i>' +
+        (r.ot ? '<i style="width:' + (r.ot / max * 100).toFixed(1) + '%;background:var(--bad)"></i>' : '') + '<b class="limline" style="left:' + (lim / max * 100).toFixed(1) + '%"></b></div>' +
+        '<span class="num">' + fmtHours(r.total) + ' h' + (r.ot ? ' <em class="badtxt">+' + fmtHours(r.ot) + '</em>' : '') + '</span></div>';
+    }).join('') + '<div class="legend"><span><i class="lim-key"></i>' + esc(t('otLine', { n: lim })) + '</span><span><i class="dot" style="background:var(--bad)"></i>' + esc(t('otHours')) + '</span></div></div>';
+  }
+
   function noDataCard() { return '<section class="card"><p class="muted">' + esc(t('noData')) + '</p></section>'; }
 
   function reportsView() {
@@ -763,9 +805,19 @@
   }
 
   function timesheetsView(list) {
-    var weeks = weeklyData(list);
+    var weeks = weeklyData(list), lim = otLimit();
     if (!weeks.length) return noDataCard();
-    return weeks.map(function (wk, i) {
+    var workersIn = db.workers.filter(function (w) { return weeks.some(function (wk) { return wk.rows.some(function (r) { return r.w === w; }); }); });
+    var chart = columns(weeks.slice().reverse().map(function (wk) {
+      return { label: fmtDay(parseYmd(wk.monday)), segs: workersIn.map(function (w) {
+        var r = wk.rows.filter(function (x) { return x.w === w; })[0];
+        return { v: r ? r.total : 0, color: workerColor(w), title: w.name + ': ' + (r ? fmtHours(r.total) : 0) + ' h' };
+      }) };
+    }), workersIn.map(function (w) { return { label: w.name, color: workerColor(w) }; }));
+    var maxH = Math.max(lim + 8, Math.max.apply(null, weeks.map(function (wk) { return Math.max.apply(null, wk.rows.map(function (r) { return r.total; })); })));
+    var html = '<section class="card"><h3>' + esc(t('teamWeek')) + '</h3>' + chart + '</section>';
+    return html + weeks.map(function (wk, i) {
+      var bars = otBars(wk.rows.map(function (r) { return { name: r.w.name, total: r.total, ot: r.ot, color: workerColor(r.w) }; }), lim, maxH);
       var head = '<tr><th class="name">' + esc(t('worker')) + '</th>' + wk.days.map(function (d) {
         return '<th class="num">' + esc(d.toLocaleDateString(loc(), { weekday: 'short' })) + '<br><span class="dnum">' + d.getDate() + '</span></th>';
       }).join('') + '<th class="num">' + esc(t('dayTotal')) + '</th><th class="num">' + esc(t('ot')) + '</th></tr>';
@@ -779,6 +831,7 @@
       }).join('') + '<td class="num">' + fmtHours(wk.total) + '</td><td class="num">' + (wk.ot ? fmtHours(wk.ot) : '\u2013') + '</td></tr>';
       return '<section class="card"><details' + (i === 0 ? ' open' : '') + '><summary class="wksum"><span>' + esc(t('weekOf', { date: fmtDayLong(wk.monday) })) + '</span>' +
         '<span class="wkh">' + fmtHours(wk.total) + ' h' + (wk.ot ? ' \u00b7 <span class="badtxt">' + fmtHours(wk.ot) + ' h ' + esc(t('ot').toLowerCase()) + '</span>' : '') + '</span></summary>' +
+        bars + '<h4 class="sub-h">' + esc(t('dayByDay')) + '</h4>' +
         '<div class="tblwrap"><table class="tbl ts"><thead>' + head + '</thead><tbody>' + body + foot + '</tbody></table></div></details></section>';
     }).join('');
   }
@@ -796,15 +849,13 @@
         }).join('') +
         '<div class="muted cbar-cost">' + esc(t('cost')) + ': ' + esc(money(c.cost)) + '</div></div>';
     }).join('');
-    var wmax = Math.max.apply(null, d.weekly.map(function (w) { return w.total; })) || 1;
-    var chart = '<div class="vchart">' + d.weekly.map(function (w) {
-      return '<div class="vcol"><div class="vval">' + (w.total ? Math.round(w.total) : '') + '</div><div class="vstack">' + d.clients.map(function (c) {
+    var chart = columns(d.weekly.map(function (w) {
+      return { label: fmtDay(parseYmd(w.monday)), segs: d.clients.map(function (c) {
         var h = w.byClient[c.client] || 0;
-        return h ? '<i style="height:' + (h / wmax * 100).toFixed(1) + '%;background:' + clientColor(c.client) + '" title="' + esc(c.client + ': ' + fmtHours(round2(h)) + ' h') + '"></i>' : '';
-      }).join('') + '</div><div class="vlab">' + esc(fmtDay(parseYmd(w.monday))) + '</div></div>';
-    }).join('') + '</div><div class="legend">' + d.clients.map(function (c) {
-      return '<span><i class="dot" style="background:' + clientColor(c.client) + '"></i>' + esc(c.client) + '</span>';
-    }).join('') + '</div>';
+        return { v: h, color: clientColor(c.client), title: c.client + ': ' + fmtHours(round2(h)) + ' h' };
+      }) };
+    }), d.clients.map(function (c) { return { label: c.client, color: clientColor(c.client) }; }));
+    var pie = donut(d.clients.map(function (c) { return { label: c.client, value: c.hours, color: clientColor(c.client), note: fmtHours(c.hours) + ' h \u00b7 ' + money(c.cost) }; }), fmtHours(Math.round(d.total)) + ' h', t('hours'));
     var rows = '';
     d.clients.forEach(function (c) {
       c.sites.forEach(function (x) {
@@ -812,8 +863,9 @@
       });
     });
     rows += '<tr class="tot"><td class="name">' + esc(t('total')) + '</td><td></td><td class="num">' + list.length + '</td><td class="num">' + fmtHours(d.total) + '</td><td class="num">100' + (lang === 'fr' ? '\u00a0%' : '%') + '</td><td></td><td class="num">' + esc(money(sumOf(d.clients, function (c) { return c.cost; }))) + '</td></tr>';
-    return '<div class="cols"><section class="card"><h3>' + esc(t('byClient')) + '</h3>' + bars + '</section>' +
+    return '<div class="cols"><section class="card"><h3>' + esc(t('shareClient')) + '</h3>' + pie + '</section>' +
       '<section class="card"><h3>' + esc(t('perWeek')) + '</h3>' + chart + '</section></div>' +
+      '<section class="card"><h3>' + esc(t('costBySite')) + '</h3>' + bars + '</section>' +
       '<section class="card"><h3>' + esc(t('siteTable')) + '</h3><div class="tblwrap"><table class="tbl"><thead><tr><th class="name">' + esc(t('client')) + '</th><th>' + esc(t('siteCol')) + '</th><th class="num">' + esc(t('shifts')) + '</th><th class="num">' + esc(t('hours')) + '</th><th class="num">' + esc(t('share')) + '</th><th class="num">' + esc(t('workers')) + '</th><th class="num">' + esc(t('cost')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
   }
 
@@ -841,31 +893,46 @@
       }
       return html + '</section>';
     });
-    return '<p class="note">' + esc(t('planNote')) + '</p><div class="plan-grid">' + (cards.join('') || noDataCard()) + '</div>';
+    var pd = planData(), pmax = Math.max.apply(null, pd.map(function (p) { return Math.max(p.planned, p.actual); })) || 1;
+    var glance = pd.length ? '<section class="card"><h3>' + esc(t('glance')) + '</h3><div class="glance">' + pd.map(function (p) {
+      var over = p.pct > 1, col = over ? 'var(--bad)' : (p.status === 'fast' ? '#e09a2b' : '#2f7fc1');
+      return '<div class="sbar wide"><span>' + esc(p.s.name) + '<br><small class="muted">' + esc(p.s.client) + '</small></span>' +
+        '<div class="bar tall track"><i style="width:' + (p.actual / pmax * 100).toFixed(1) + '%;background:' + col + '"></i><b class="limline pmark" style="left:' + (p.planned / pmax * 100).toFixed(1) + '%"></b></div>' +
+        '<span class="num"><b' + (over ? ' class="badtxt"' : '') + '>' + pctTxt(p.pct) + '</b><br><small class="muted">' + fmtHours(Math.round(p.actual)) + ' / ' + fmtHours(p.planned) + ' h</small></span></div>';
+    }).join('') + '<div class="legend"><span><i class="dot" style="background:#2f7fc1"></i>' + esc(t('onTrack')) + '</span><span><i class="dot" style="background:#e09a2b"></i>' + esc(t('fast')) + '</span><span><i class="dot" style="background:var(--bad)"></i>' + esc(t('overPlan')) + '</span><span><i class="lim-key"></i>' + esc(t('plannedMark')) + '</span></div></div></section>' : '';
+    return '<p class="note">' + esc(t('planNote')) + '</p>' + glance + '<div class="plan-grid">' + (cards.join('') || noDataCard()) + '</div>';
   }
 
   function wagesView(list, d) {
     var lim = otLimit();
-    var html = '<section class="card"><div class="otset"><label for="otH">' + esc(t('otAfter')) + '</label><input id="otH" type="number" min="1" max="80" step="1" inputmode="numeric" value="' + lim + '"><span>' + esc(t('otAfterUnit')) + '</span></div><p class="muted" style="margin:8px 0 0">' + esc(t('otNote')) + '</p></section>';
-    if (!d.rows.length) return html + noDataCard();
+    var setting = '<section class="card"><div class="otset"><label for="otH">' + esc(t('otAfter')) + '</label><input id="otH" type="number" min="1" max="80" step="1" inputmode="numeric" value="' + lim + '"><span>' + esc(t('otAfterUnit')) + '</span></div><p class="muted" style="margin:8px 0 0">' + esc(t('otNote')) + '</p></section>';
+    if (!d.rows.length) return setting + noDataCard();
+    var pie = donut([{ label: t('regPay'), value: d.totals.regPay, color: 'var(--green)', note: money(d.totals.regPay) }, { label: t('otPay'), value: d.totals.otPay, color: '#c0574f', note: money(d.totals.otPay) }], money(Math.round(d.totals.total)).replace(/[.,]00(?=\D*$)/, ''), t('totalPay'));
+    var max = Math.max.apply(null, d.rows.map(function (r) { return r.total; })) || 1;
+    var bars = d.rows.map(function (r) {
+      return '<div class="sbar wide"><span>' + esc(r.w.name) + '</span><div class="bar tall"><i style="width:' + (r.regPay / max * 100).toFixed(1) + '%;background:var(--green)"></i><i style="width:' + (r.otPay / max * 100).toFixed(1) + '%;background:#c0574f"></i></div><span class="num">' + esc(money(r.total)) + '</span></div>';
+    }).join('') + '<div class="legend"><span><i class="dot" style="background:var(--green)"></i>' + esc(t('regPay')) + '</span><span><i class="dot" style="background:#c0574f"></i>' + esc(t('otPay')) + '</span></div>';
+    var weeks = weeklyData(list).reverse();
+    var wchart = columns(weeks.map(function (wk) {
+      return { label: fmtDay(parseYmd(wk.monday)), segs: [
+        { v: wk.total - wk.ot, color: 'var(--green)', title: t('regHours') + ': ' + fmtHours(round2(wk.total - wk.ot)) + ' h' },
+        { v: wk.ot, color: '#c0574f', title: t('otHours') + ': ' + fmtHours(wk.ot) + ' h' }] };
+    }), [{ label: t('regHours'), color: 'var(--green)' }, { label: t('otHours'), color: '#c0574f' }]);
     var rows = d.rows.map(function (r) {
       return '<tr><td class="name"><b>' + esc(r.w.name) + '</b></td><td class="num"><input class="rate" type="number" min="0" step="0.25" inputmode="decimal" data-rate="' + r.w.id + '" value="' + r.rate.toFixed(2) + '" aria-label="' + esc(t('payRate') + ' ' + r.w.name) + '"></td>' +
         '<td class="num">' + fmtHours(r.hours) + '</td><td class="num">' + fmtHours(r.reg) + '</td><td class="num">' + (r.ot ? '<span class="pill bad">' + fmtHours(r.ot) + '</span>' : '\u2013') + '</td>' +
         '<td class="num">' + esc(money(r.regPay)) + '</td><td class="num">' + (r.otPay ? esc(money(r.otPay)) : '\u2013') + '</td><td class="num"><b>' + esc(money(r.total)) + '</b></td></tr>';
     }).join('') + '<tr class="tot"><td class="name">' + esc(t('total')) + '</td><td></td><td class="num">' + fmtHours(d.totals.hours) + '</td><td class="num">' + fmtHours(d.totals.reg) + '</td><td class="num">' + fmtHours(d.totals.ot) + '</td><td class="num">' + esc(money(d.totals.regPay)) + '</td><td class="num">' + esc(money(d.totals.otPay)) + '</td><td class="num">' + esc(money(d.totals.total)) + '</td></tr>';
-    html += '<section class="card"><h3>' + esc(t('rWages')) + '</h3><p class="sub">' + esc(t('rateNote')) + '</p><div class="tblwrap"><table class="tbl wages"><thead><tr><th class="name">' + esc(t('worker')) + '</th><th class="num">' + esc(t('rate')) + '</th><th class="num">' + esc(t('hours')) + '</th><th class="num">' + esc(t('regular')) + '</th><th class="num">' + esc(t('ot')) + '</th><th class="num">' + esc(t('regPay')) + '</th><th class="num">' + esc(t('otPay')) + '</th><th class="num">' + esc(t('totalPay')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
-    var max = Math.max.apply(null, d.rows.map(function (r) { return r.total; })) || 1;
-    var bars = d.rows.map(function (r) {
-      return '<div class="sbar wide"><span>' + esc(r.w.name) + '</span><div class="bar"><i style="width:' + (r.regPay / max * 100).toFixed(1) + '%;background:var(--green)"></i><i style="width:' + (r.otPay / max * 100).toFixed(1) + '%;background:#e09a2b"></i></div><span class="num">' + esc(money(r.total)) + '</span></div>';
-    }).join('') + '<div class="legend"><span><i class="dot" style="background:var(--green)"></i>' + esc(t('regPay')) + '</span><span><i class="dot" style="background:#e09a2b"></i>' + esc(t('otPay')) + '</span></div>';
     var otw = [];
     d.rows.forEach(function (r) { r.otWeeks.forEach(function (x) { otw.push({ w: r.w, x: x }); }); });
     otw.sort(function (a, b) { return b.x.monday.localeCompare(a.x.monday); });
     var otList = otw.length ? '<ul class="list">' + otw.map(function (o) {
       return '<li><div class="l"><div>' + esc(o.w.name) + '</div><div class="muted">' + esc(t('otWeekRow', { date: fmtDayLong(o.x.monday), h: fmtHours(o.x.h), ot: fmtHours(o.x.ot) })) + '</div></div><div class="r"><span class="pill bad">+' + fmtHours(o.x.ot) + ' h</span></div></li>';
     }).join('') + '</ul>' : '<p class="muted">' + esc(t('noOt', { n: lim })) + '</p>';
-    html += '<div class="cols"><section class="card"><h3>' + esc(t('payByWorker')) + '</h3>' + bars + '</section><section class="card"><h3>' + esc(t('otWeeks')) + '</h3>' + otList + '</section></div>';
-    return html;
+    return '<div class="cols"><section class="card"><h3>' + esc(t('payMix')) + '</h3>' + pie + '</section><section class="card"><h3>' + esc(t('payByWorker')) + '</h3>' + bars + '</section></div>' +
+      '<div class="cols"><section class="card"><h3>' + esc(t('hoursOtWeek')) + '</h3>' + wchart + '</section><section class="card"><h3>' + esc(t('otWeeks')) + '</h3>' + otList + '</section></div>' +
+      setting +
+      '<section class="card"><h3>' + esc(t('details')) + '</h3><p class="sub">' + esc(t('rateNote')) + '</p><div class="tblwrap"><table class="tbl wages"><thead><tr><th class="name">' + esc(t('worker')) + '</th><th class="num">' + esc(t('rate')) + '</th><th class="num">' + esc(t('hours')) + '</th><th class="num">' + esc(t('regular')) + '</th><th class="num">' + esc(t('ot')) + '</th><th class="num">' + esc(t('regPay')) + '</th><th class="num">' + esc(t('otPay')) + '</th><th class="num">' + esc(t('totalPay')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
   }
 
   function reportsPayload() {
