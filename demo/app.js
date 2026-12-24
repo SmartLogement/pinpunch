@@ -836,7 +836,7 @@
           '<div class="pb-row"><b>' + esc(t('dateProgress')) + '</b></div>' +
           '<div class="bar lg"><i style="width:' + (p.datePct * 100).toFixed(1) + '%;background:#f0a92b"></i></div>' +
           '<div class="pb-legend"><span>' + esc(fmtDayLong(s.jobStart)) + '</span><span class="mid">' + esc(dateTxt) + '</span><span>' + esc(fmtDayLong(s.jobEnd)) + '</span></div></div>' +
-          '<div class="plan-big"><div class="big' + (over ? ' bad' : '') + '">' + fmtHours(Math.abs(p.left)) + ' h</div><div class="muted">' + esc(over ? t('over') : t('left')) + '</div>' +
+          '<div class="plan-big"><div class="big' + (over ? ' bad' : '') + '">' + fmtHours(Math.abs(p.left) >= 100 ? Math.round(Math.abs(p.left)) : Math.round(Math.abs(p.left) * 10) / 10) + ' h</div><div class="muted">' + esc(over ? t('over') : t('left')) + '</div>' +
           '<div class="pct">' + pctTxt(p.pct) + '</div></div></div>';
       }
       return html + '</section>';

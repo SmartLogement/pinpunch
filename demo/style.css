@@ -126,8 +126,8 @@ details summary{cursor:pointer;font-weight:700;color:var(--green-dark)}
 .note{background:#fff;border-radius:12px;padding:10px 14px;font-size:14px;color:var(--muted);margin:0 0 12px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
 .wksum{display:flex;justify-content:space-between;gap:8px;align-items:baseline;list-style:none;color:var(--text)!important}
 .wksum::-webkit-details-marker{display:none}
-.wksum span:first-child::before{content:'\25B8';display:inline-block;margin-right:8px;color:var(--green);transition:transform .15s}
-details[open]>.wksum span:first-child::before{transform:rotate(90deg)}
+.wksum>span:first-child::before{content:'\25B8';display:inline-block;margin-right:8px;color:var(--green);transition:transform .15s}
+details[open]>.wksum>span:first-child::before{transform:rotate(90deg)}
 .wkh{font-weight:700;white-space:nowrap}
 .badtxt{color:var(--bad)}
 .tbl.ts th,.tbl.ts td{padding:8px 8px;font-size:14px}
