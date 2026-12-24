@@ -883,12 +883,12 @@
         var over = p.pct > 1, dateTxt = p.ended ? t('ended') : p.notStarted ? t('notStarted') : t('dayOf', { d: p.d, n: p.n });
         html += '<div class="plan-body"><div class="plan-bars">' +
           '<div class="pb-row"><b>' + esc(t('plannedVsActual')) + '</b><button class="iconbtn" type="button" data-editplan="' + s.id + '" aria-label="' + esc(t('edit') + ' ' + s.name) + '">' + PENCIL + '</button></div>' +
-          '<div class="bar lg"><i style="width:' + Math.min(100, p.pct * 100).toFixed(1) + '%;background:' + (over ? 'var(--bad)' : '#2f7fc1') + '"></i></div>' +
+          '<div class="bar lg"><i style="width:' + Math.min(100, p.pct * 100).toFixed(1) + '%;background:' + (over ? 'var(--bad)' : (p.status === 'fast' ? '#e09a2b' : '#2f7fc1')) + '"></i></div>' +
           '<div class="pb-legend"><span>' + esc(t('worked', { h: fmtHours(p.actual) })) + '</span><span>' + esc(t('planned', { h: fmtHours(p.planned) })) + '</span></div>' +
           '<div class="pb-row"><b>' + esc(t('dateProgress')) + '</b></div>' +
           '<div class="bar lg"><i style="width:' + (p.datePct * 100).toFixed(1) + '%;background:#f0a92b"></i></div>' +
           '<div class="pb-legend"><span>' + esc(fmtDayLong(s.jobStart)) + '</span><span class="mid">' + esc(dateTxt) + '</span><span>' + esc(fmtDayLong(s.jobEnd)) + '</span></div></div>' +
-          '<div class="plan-big"><div class="big' + (over ? ' bad' : '') + '">' + fmtHours(Math.abs(p.left) >= 100 ? Math.round(Math.abs(p.left)) : Math.round(Math.abs(p.left) * 10) / 10) + ' h</div><div class="muted">' + esc(over ? t('over') : t('left')) + '</div>' +
+          '<div class="plan-big"><div class="big' + (over ? ' bad' : (p.status === 'fast' ? ' warn' : '')) + '">' + fmtHours(Math.abs(p.left) >= 100 ? Math.round(Math.abs(p.left)) : Math.round(Math.abs(p.left) * 10) / 10) + ' h</div><div class="muted">' + esc(over ? t('over') : t('left')) + '</div>' +
           '<div class="pct">' + pctTxt(p.pct) + '</div></div></div>';
       }
       return html + '</section>';

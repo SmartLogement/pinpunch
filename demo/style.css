@@ -222,3 +222,4 @@ input.rate{width:92px;padding:7px 8px;text-align:right;font-size:15px;border-rad
   .sbar.wide{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 84px;font-size:13px}
   .glance .sbar.wide{grid-template-columns:minmax(0,5.5em) minmax(0,1fr) 78px}
 }
+.plan-big .big.warn{color:#c47f12}
