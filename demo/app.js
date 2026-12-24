@@ -829,7 +829,7 @@
       var foot = '<tr class="tot"><td class="name">' + esc(t('total')) + '</td>' + wk.dayTotals.map(function (h) {
         return '<td class="num">' + (h ? fmtHours(h) : '\u2013') + '</td>';
       }).join('') + '<td class="num">' + fmtHours(wk.total) + '</td><td class="num">' + (wk.ot ? fmtHours(wk.ot) : '\u2013') + '</td></tr>';
-      return '<section class="card"><details' + (i === 0 ? ' open' : '') + '><summary class="wksum"><span>' + esc(t('weekOf', { date: fmtDayLong(wk.monday) })) + '</span>' +
+      return '<section class="card"><details' + (i < 2 ? ' open' : '') + '><summary class="wksum"><span>' + esc(t('weekOf', { date: fmtDayLong(wk.monday) })) + '</span>' +
         '<span class="wkh">' + fmtHours(wk.total) + ' h' + (wk.ot ? ' \u00b7 <span class="badtxt">' + fmtHours(wk.ot) + ' h ' + esc(t('ot').toLowerCase()) + '</span>' : '') + '</span></summary>' +
         bars + '<h4 class="sub-h">' + esc(t('dayByDay')) + '</h4>' +
         '<div class="tblwrap"><table class="tbl ts"><thead>' + head + '</thead><tbody>' + body + foot + '</tbody></table></div></details></section>';
