@@ -223,3 +223,36 @@ input.rate{width:92px;padding:7px 8px;text-align:right;font-size:15px;border-rad
   .glance .sbar.wide{grid-template-columns:minmax(0,5.5em) minmax(0,1fr) 78px}
 }
 .plan-big .big.warn{color:#c47f12}
+/* Drill-down */
+.dr{cursor:pointer}
+.dr:focus-visible{outline:2px solid #2f7fc1;outline-offset:2px;border-radius:6px}
+.vcol.dr{border-radius:8px;transition:background .12s}
+.vcol.dr:hover{background:#f1f6f3}
+.vstack i[data-drill]:hover{filter:brightness(1.12)}
+.sbar.dr{border-radius:8px;padding:2px 4px;margin-left:-4px;margin-right:-4px}
+.sbar.dr:hover,.cbar-top.dr:hover,.list li.dr:hover,.dlegend li.dr:hover{background:#f1f6f3}
+.cbar-top.dr{border-radius:6px;padding:2px 4px;margin:0 -4px 6px}
+.legend span.dr{border-radius:999px;padding:2px 8px;margin:-2px -4px;border:1px solid transparent}
+.legend span.dr:hover{border-color:var(--line);background:#fff}
+.donut circle.dr{cursor:pointer}
+.donut circle.dr:hover{stroke-width:26}
+.dlegend li.dr{border-radius:6px;padding-left:4px;padding-right:4px}
+.list li.dr{border-radius:8px;padding-left:6px;padding-right:6px}
+.tbl tr.dr:hover td{background:#eef5f1}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.hint.top{margin:0 0 10px}
+body.drill-open{overflow:hidden}
+.drill-backdrop{position:fixed;inset:0;background:rgba(20,35,29,.45);z-index:60}
+.drill{position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;z-index:61;background:var(--bg);border-radius:18px 18px 0 0;padding:12px 14px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.25);-webkit-overflow-scrolling:touch}
+.drill h2{margin:4px 0 0;font-size:20px}
+.dsub{margin:2px 0 12px}
+.drill-head{display:flex;justify-content:space-between;align-items:center;position:sticky;top:-12px;background:var(--bg);padding:6px 0;z-index:2}
+.xbtn{font-size:18px;color:var(--text);margin:0}
+.dcard{background:#fff;border-radius:var(--radius);padding:14px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.05)}
+.dcard h3{margin:0 0 8px;font-size:16px}
+.dstats .stat .n{font-size:20px}
+.drill .vchart{height:190px}
+@media (min-width:900px){
+  .drill{left:50%;right:auto;bottom:auto;top:5vh;transform:translateX(-50%);width:min(940px,92vw);max-height:90vh;border-radius:18px;padding:12px 22px 22px}
+  .dstats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

@@ -142,7 +142,8 @@
       payByWorker: 'Pay by worker', perHour: '/h', payRate: 'Pay rate',
       teamWeek: 'Team hours per week', hoursByWorker: 'Hours by worker', dayByDay: 'Day by day', otLine: '{n} h overtime line',
       shareClient: 'Share of hours by client', costBySite: 'Hours and cost by site', glance: 'All jobs at a glance', plannedMark: 'Plan',
-      payMix: 'Regular and overtime pay', hoursOtWeek: 'Hours per week, overtime in red', regHours: 'Regular hours', otHours: 'Overtime hours', details: 'Details'
+      payMix: 'Regular and overtime pay', hoursOtWeek: 'Hours per week, overtime in red', regHours: 'Regular hours', otHours: 'Overtime hours', details: 'Details',
+      drillHint: 'Tap a bar, a name or a slice to see the details.', drillBack: 'Back', close: 'Close', byDay: 'Hours by day', byClientWeek: 'Hours by client', workersCol: 'Workers', shiftsList: 'Shifts', perWeekWorker: 'Hours per week', sitesWorked: 'Sites worked', estPay: 'Estimated pay', recentShifts: 'Shifts in this period', tapWorker: 'Tap a worker to see their shifts.', noShifts: 'No shifts.'
     },
     fr: {
       banner: 'D\u00e9mo avec des personnes et des sites fictifs. Les donn\u00e9es restent dans ce navigateur.',
@@ -275,7 +276,8 @@
       payByWorker: 'Paie par employ\u00e9', perHour: '/h', payRate: 'Taux horaire',
       teamWeek: 'Heures de l\u2019\u00e9quipe par semaine', hoursByWorker: 'Heures par employ\u00e9', dayByDay: 'Jour par jour', otLine: 'Seuil de {n} h',
       shareClient: 'Part des heures par client', costBySite: 'Heures et co\u00fbt par site', glance: 'Tous les contrats d\u2019un coup d\u2019\u0153il', plannedMark: 'Plan',
-      payMix: 'Paie normale et heures sup.', hoursOtWeek: 'Heures par semaine, heures sup. en rouge', regHours: 'Heures normales', otHours: 'Heures sup.', details: 'D\u00e9tails'
+      payMix: 'Paie normale et heures sup.', hoursOtWeek: 'Heures par semaine, heures sup. en rouge', regHours: 'Heures normales', otHours: 'Heures sup.', details: 'D\u00e9tails',
+      drillHint: 'Touchez une barre, un nom ou une part pour voir le d\u00e9tail.', drillBack: 'Retour', close: 'Fermer', byDay: 'Heures par jour', byClientWeek: 'Heures par client', workersCol: 'Employ\u00e9s', shiftsList: 'Quarts', perWeekWorker: 'Heures par semaine', sitesWorked: 'Sites', estPay: 'Paie estim\u00e9e', recentShifts: 'Quarts de la p\u00e9riode', tapWorker: 'Touchez un employ\u00e9 pour voir ses quarts.', noShifts: 'Aucun quart.'
     }
   };
 
@@ -365,7 +367,7 @@
 
   // ---------- State ----------
   var db, lang, session = null, view = 'login', ownerTab = 'today', flash = null, filters = { worker: 'all', period: 'all' };
-  var report = 'timesheets', rf = { period: '4w', worker: 'all', client: 'all', from: '', to: '' }, editSite = null;
+  var report = 'timesheets', rf = { period: '4w', worker: 'all', client: 'all', from: '', to: '' }, editSite = null, drillStack = [];
   function load() {
     try { db = JSON.parse(localStorage.getItem(STORE)); } catch (e) { db = null; }
     if (!db || !db.workers || !db.sites || !db.settings) { db = makeSample(); save(); }
@@ -448,6 +450,7 @@
     el('langBtn').textContent = lang === 'fr' ? 'EN' : 'FR';
     el('heroSub').textContent = t('sub');
     var app = el('app');
+    document.body.classList.toggle('drill-open', view === 'owner' && ownerTab === 'reports' && drillStack.length > 0);
     if (view === 'login') app.innerHTML = loginView();
     else if (view === 'ownerLogin') app.innerHTML = ownerLoginView();
     else if (view === 'worker') app.innerHTML = workerView();
@@ -735,18 +738,19 @@
 
   var WORKER_COLORS = ['#4a7a68', '#2f7fc1', '#8e6bbf', '#e09a2b', '#3b9aa0', '#c0574f'];
   function workerColor(w) { var i = db.workers.indexOf(w); return WORKER_COLORS[(i < 0 ? 0 : i) % WORKER_COLORS.length]; }
-  // Donut chart: segs [{ label, value, color }]
+  function dattr(d) { return d ? ' data-drill="' + esc(d) + '" role="button" tabindex="0"' : ''; }
+  // Donut chart: segs [{ label, value, color, drill }]
   function donut(segs, big, small) {
     var total = sumOf(segs, function (x) { return x.value; }) || 1, r = 52, c = 2 * Math.PI * r, off = 0;
     var arcs = segs.filter(function (x) { return x.value > 0; }).map(function (x) {
-      var len = x.value / total * c, a = '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + x.color + '" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + (c - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"><title>' + esc(x.label) + '</title></circle>';
+      var len = x.value / total * c, a = '<circle cx="70" cy="70" r="' + r + '" fill="none" stroke="' + x.color + '" stroke-width="22" stroke-dasharray="' + len.toFixed(2) + ' ' + (c - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '"' + (x.drill ? ' class="dr" data-drill="' + esc(x.drill) + '"' : '') + '><title>' + esc(x.label) + '</title></circle>';
       off += len; return a;
     }).join('');
     return '<div class="donut-wrap"><svg class="donut" viewBox="0 0 140 140" role="img" aria-label="' + esc(segs.map(function (x) { return x.label + ' ' + pctTxt(x.value / total); }).join(', ')) + '">' +
       '<g transform="rotate(-90 70 70)"><circle cx="70" cy="70" r="' + r + '" fill="none" stroke="#e8eeeb" stroke-width="22"/>' + arcs + '</g>' +
       '<text x="70" y="68" text-anchor="middle" class="d-big">' + esc(big) + '</text><text x="70" y="86" text-anchor="middle" class="d-small">' + esc(small) + '</text></svg>' +
       '<ul class="dlegend">' + segs.map(function (x) {
-        return '<li><i class="dot" style="background:' + x.color + '"></i><span>' + esc(x.label) + '</span><b>' + pctTxt(x.value / total) + '</b>' + (x.note ? '<em>' + esc(x.note) + '</em>' : '') + '</li>';
+        return '<li' + (x.drill ? ' class="dr"' + dattr(x.drill) : '') + '><i class="dot" style="background:' + x.color + '"></i><span>' + esc(x.label) + '</span><b>' + pctTxt(x.value / total) + '</b>' + (x.note ? '<em>' + esc(x.note) + '</em>' : '') + '</li>';
       }).join('') + '</ul></div>';
   }
   // Stacked columns: cols [{ label, segs:[{ v, color, title }] }], legend [{ label, color }], line: optional value for a dashed guide
@@ -754,16 +758,16 @@
     var max = Math.max.apply(null, cols.map(function (c) { return sumOf(c.segs, function (x) { return x.v; }); })) || 1;
     return '<div class="vchart">' + cols.map(function (c) {
       var tot = sumOf(c.segs, function (x) { return x.v; });
-      return '<div class="vcol"><div class="vval">' + (tot ? Math.round(tot) : '') + '</div><div class="vstack">' + c.segs.map(function (x) {
-        return x.v ? '<i style="height:' + (x.v / max * 100).toFixed(2) + '%;background:' + x.color + '" title="' + esc(x.title || '') + '"></i>' : '';
+      return '<div class="vcol' + (c.drill ? ' dr' : '') + '"' + dattr(c.drill) + (c.drill ? ' aria-label="' + esc(c.label + ': ' + Math.round(tot) + ' h') + '"' : '') + '><div class="vval">' + (tot ? Math.round(tot) : '') + '</div><div class="vstack">' + c.segs.map(function (x) {
+        return x.v ? '<i style="height:' + (x.v / max * 100).toFixed(2) + '%;background:' + x.color + '" title="' + esc(x.title || '') + '"' + (x.drill ? ' data-drill="' + esc(x.drill) + '"' : '') + '></i>' : '';
       }).join('') + '</div><div class="vlab">' + esc(c.label) + '</div></div>';
-    }).join('') + '</div>' + (legend ? '<div class="legend">' + legend.map(function (l) { return '<span><i class="dot" style="background:' + l.color + '"></i>' + esc(l.label) + '</span>'; }).join('') + '</div>' : '');
+    }).join('') + '</div>' + (legend ? '<div class="legend">' + legend.map(function (l) { return '<span' + (l.drill ? ' class="dr"' + dattr(l.drill) : '') + '><i class="dot" style="background:' + l.color + '"></i>' + esc(l.label) + '</span>'; }).join('') + '</div>' : '');
   }
   // Horizontal bars per worker with an overtime line: rows [{ name, total, ot, color }]
   function otBars(rows, lim, max) {
     return '<div class="otbars">' + rows.map(function (r) {
       var reg = r.total - r.ot;
-      return '<div class="sbar wide"><span>' + esc(r.name) + '</span><div class="bar tall"><i style="width:' + (reg / max * 100).toFixed(1) + '%;background:' + (r.color || 'var(--green)') + '"></i>' +
+      return '<div class="sbar wide' + (r.drill ? ' dr' : '') + '"' + dattr(r.drill) + '><span>' + esc(r.name) + '</span><div class="bar tall"><i style="width:' + (reg / max * 100).toFixed(1) + '%;background:' + (r.color || 'var(--green)') + '"></i>' +
         (r.ot ? '<i style="width:' + (r.ot / max * 100).toFixed(1) + '%;background:var(--bad)"></i>' : '') + '<b class="limline" style="left:' + (lim / max * 100).toFixed(1) + '%"></b></div>' +
         '<span class="num">' + fmtHours(r.total) + ' h' + (r.ot ? ' <em class="badtxt">+' + fmtHours(r.ot) + '</em>' : '') + '</span></div>';
     }).join('') + '<div class="legend"><span><i class="lim-key"></i>' + esc(t('otLine', { n: lim })) + '</span><span><i class="dot" style="background:var(--bad)"></i>' + esc(t('otHours')) + '</span></div></div>';
@@ -801,7 +805,7 @@
     else if (report === 'sites') html += sitesView(list);
     else if (report === 'plan') html += planView();
     else html += wagesView(list, wd);
-    return html;
+    return html + drillPanel();
   }
 
   function timesheetsView(list) {
@@ -809,15 +813,15 @@
     if (!weeks.length) return noDataCard();
     var workersIn = db.workers.filter(function (w) { return weeks.some(function (wk) { return wk.rows.some(function (r) { return r.w === w; }); }); });
     var chart = columns(weeks.slice().reverse().map(function (wk) {
-      return { label: fmtDay(parseYmd(wk.monday)), segs: workersIn.map(function (w) {
+      return { label: fmtDay(parseYmd(wk.monday)), drill: 'week|' + wk.monday, segs: workersIn.map(function (w) {
         var r = wk.rows.filter(function (x) { return x.w === w; })[0];
-        return { v: r ? r.total : 0, color: workerColor(w), title: w.name + ': ' + (r ? fmtHours(r.total) : 0) + ' h' };
+        return { v: r ? r.total : 0, color: workerColor(w), title: w.name + ': ' + (r ? fmtHours(r.total) : 0) + ' h', drill: 'ww|' + wk.monday + '|' + w.id };
       }) };
-    }), workersIn.map(function (w) { return { label: w.name, color: workerColor(w) }; }));
+    }), workersIn.map(function (w) { return { label: w.name, color: workerColor(w), drill: 'worker|' + w.id }; }));
     var maxH = Math.max(lim + 8, Math.max.apply(null, weeks.map(function (wk) { return Math.max.apply(null, wk.rows.map(function (r) { return r.total; })); })));
-    var html = '<section class="card"><h3>' + esc(t('teamWeek')) + '</h3>' + chart + '</section>';
+    var html = '<section class="card"><h3>' + esc(t('teamWeek')) + '</h3>' + chart + '<p class="hint">' + esc(t('drillHint')) + '</p></section>';
     return html + weeks.map(function (wk, i) {
-      var bars = otBars(wk.rows.map(function (r) { return { name: r.w.name, total: r.total, ot: r.ot, color: workerColor(r.w) }; }), lim, maxH);
+      var bars = otBars(wk.rows.map(function (r) { return { name: r.w.name, total: r.total, ot: r.ot, color: workerColor(r.w), drill: 'ww|' + wk.monday + '|' + r.w.id }; }), lim, maxH);
       var head = '<tr><th class="name">' + esc(t('worker')) + '</th>' + wk.days.map(function (d) {
         return '<th class="num">' + esc(d.toLocaleDateString(loc(), { weekday: 'short' })) + '<br><span class="dnum">' + d.getDate() + '</span></th>';
       }).join('') + '<th class="num">' + esc(t('dayTotal')) + '</th><th class="num">' + esc(t('ot')) + '</th></tr>';
@@ -842,28 +846,28 @@
     var max = Math.max.apply(null, d.clients.map(function (c) { return c.hours; })) || 1;
     var bars = d.clients.map(function (c) {
       var col = clientColor(c.client);
-      return '<div class="cbar"><div class="cbar-top"><b><i class="dot" style="background:' + col + '"></i>' + esc(c.client) + '</b><span><b>' + fmtHours(c.hours) + ' h</b> \u00b7 ' + pctTxt(c.share) + '</span></div>' +
+      return '<div class="cbar"><div class="cbar-top dr"' + dattr('client|' + c.client) + '><b><i class="dot" style="background:' + col + '"></i>' + esc(c.client) + '</b><span><b>' + fmtHours(c.hours) + ' h</b> \u00b7 ' + pctTxt(c.share) + '</span></div>' +
         '<div class="bar"><i style="width:' + (c.hours / max * 100).toFixed(1) + '%;background:' + col + '"></i></div>' +
         c.sites.map(function (x) {
-          return '<div class="sbar"><span>' + esc(x.s.name) + '</span><div class="bar thin"><i style="width:' + (x.hours / max * 100).toFixed(1) + '%;background:' + col + ';opacity:.5"></i></div><span class="num">' + fmtHours(x.hours) + ' h</span></div>';
+          return '<div class="sbar dr"' + dattr('site|' + x.s.id) + '><span>' + esc(x.s.name) + '</span><div class="bar thin"><i style="width:' + (x.hours / max * 100).toFixed(1) + '%;background:' + col + ';opacity:.5"></i></div><span class="num">' + fmtHours(x.hours) + ' h</span></div>';
         }).join('') +
         '<div class="muted cbar-cost">' + esc(t('cost')) + ': ' + esc(money(c.cost)) + '</div></div>';
     }).join('');
     var chart = columns(d.weekly.map(function (w) {
-      return { label: fmtDay(parseYmd(w.monday)), segs: d.clients.map(function (c) {
+      return { label: fmtDay(parseYmd(w.monday)), drill: 'week|' + w.monday, segs: d.clients.map(function (c) {
         var h = w.byClient[c.client] || 0;
-        return { v: h, color: clientColor(c.client), title: c.client + ': ' + fmtHours(round2(h)) + ' h' };
+        return { v: h, color: clientColor(c.client), title: c.client + ': ' + fmtHours(round2(h)) + ' h', drill: 'client|' + c.client };
       }) };
-    }), d.clients.map(function (c) { return { label: c.client, color: clientColor(c.client) }; }));
-    var pie = donut(d.clients.map(function (c) { return { label: c.client, value: c.hours, color: clientColor(c.client), note: fmtHours(c.hours) + ' h \u00b7 ' + money(c.cost) }; }), fmtHours(Math.round(d.total)) + ' h', t('hours'));
+    }), d.clients.map(function (c) { return { label: c.client, color: clientColor(c.client), drill: 'client|' + c.client }; }));
+    var pie = donut(d.clients.map(function (c) { return { label: c.client, value: c.hours, color: clientColor(c.client), drill: 'client|' + c.client, note: fmtHours(c.hours) + ' h \u00b7 ' + money(c.cost) }; }), fmtHours(Math.round(d.total)) + ' h', t('hours'));
     var rows = '';
     d.clients.forEach(function (c) {
       c.sites.forEach(function (x) {
-        rows += '<tr><td class="name">' + esc(c.client) + '</td><td>' + esc(x.s.name) + '</td><td class="num">' + x.shifts + '</td><td class="num"><b>' + fmtHours(x.hours) + '</b></td><td class="num">' + pctTxt(x.share) + '</td><td class="num">' + x.workers + '</td><td class="num">' + esc(money(x.cost)) + '</td></tr>';
+        rows += '<tr class="dr"' + dattr('site|' + x.s.id) + '><td class="name">' + esc(c.client) + '</td><td>' + esc(x.s.name) + '</td><td class="num">' + x.shifts + '</td><td class="num"><b>' + fmtHours(x.hours) + '</b></td><td class="num">' + pctTxt(x.share) + '</td><td class="num">' + x.workers + '</td><td class="num">' + esc(money(x.cost)) + '</td></tr>';
       });
     });
     rows += '<tr class="tot"><td class="name">' + esc(t('total')) + '</td><td></td><td class="num">' + list.length + '</td><td class="num">' + fmtHours(d.total) + '</td><td class="num">100' + (lang === 'fr' ? '\u00a0%' : '%') + '</td><td></td><td class="num">' + esc(money(sumOf(d.clients, function (c) { return c.cost; }))) + '</td></tr>';
-    return '<div class="cols"><section class="card"><h3>' + esc(t('shareClient')) + '</h3>' + pie + '</section>' +
+    return '<p class="hint top">' + esc(t('drillHint')) + '</p><div class="cols"><section class="card"><h3>' + esc(t('shareClient')) + '</h3>' + pie + '</section>' +
       '<section class="card"><h3>' + esc(t('perWeek')) + '</h3>' + chart + '</section></div>' +
       '<section class="card"><h3>' + esc(t('costBySite')) + '</h3>' + bars + '</section>' +
       '<section class="card"><h3>' + esc(t('siteTable')) + '</h3><div class="tblwrap"><table class="tbl"><thead><tr><th class="name">' + esc(t('client')) + '</th><th>' + esc(t('siteCol')) + '</th><th class="num">' + esc(t('shifts')) + '</th><th class="num">' + esc(t('hours')) + '</th><th class="num">' + esc(t('share')) + '</th><th class="num">' + esc(t('workers')) + '</th><th class="num">' + esc(t('cost')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
@@ -896,10 +900,10 @@
     var pd = planData(), pmax = Math.max.apply(null, pd.map(function (p) { return Math.max(p.planned, p.actual); })) || 1;
     var glance = pd.length ? '<section class="card"><h3>' + esc(t('glance')) + '</h3><div class="glance">' + pd.map(function (p) {
       var over = p.pct > 1, col = over ? 'var(--bad)' : (p.status === 'fast' ? '#e09a2b' : '#2f7fc1');
-      return '<div class="sbar wide"><span>' + esc(p.s.name) + '<br><small class="muted">' + esc(p.s.client) + '</small></span>' +
+      return '<div class="sbar wide dr"' + dattr('site|' + p.s.id) + '><span>' + esc(p.s.name) + '<br><small class="muted">' + esc(p.s.client) + '</small></span>' +
         '<div class="bar tall track"><i style="width:' + (p.actual / pmax * 100).toFixed(1) + '%;background:' + col + '"></i><b class="limline pmark" style="left:' + (p.planned / pmax * 100).toFixed(1) + '%"></b></div>' +
         '<span class="num"><b' + (over ? ' class="badtxt"' : '') + '>' + pctTxt(p.pct) + '</b><br><small class="muted">' + fmtHours(Math.round(p.actual)) + ' / ' + fmtHours(p.planned) + ' h</small></span></div>';
-    }).join('') + '<div class="legend"><span><i class="dot" style="background:#2f7fc1"></i>' + esc(t('onTrack')) + '</span><span><i class="dot" style="background:#e09a2b"></i>' + esc(t('fast')) + '</span><span><i class="dot" style="background:var(--bad)"></i>' + esc(t('overPlan')) + '</span><span><i class="lim-key"></i>' + esc(t('plannedMark')) + '</span></div></div></section>' : '';
+    }).join('') + '<div class="legend"><span><i class="dot" style="background:#2f7fc1"></i>' + esc(t('onTrack')) + '</span><span><i class="dot" style="background:#e09a2b"></i>' + esc(t('fast')) + '</span><span><i class="dot" style="background:var(--bad)"></i>' + esc(t('overPlan')) + '</span><span><i class="lim-key"></i>' + esc(t('plannedMark')) + '</span></div><p class="hint">' + esc(t('drillHint')) + '</p></div></section>' : '';
     return '<p class="note">' + esc(t('planNote')) + '</p>' + glance + '<div class="plan-grid">' + (cards.join('') || noDataCard()) + '</div>';
   }
 
@@ -910,11 +914,11 @@
     var pie = donut([{ label: t('regPay'), value: d.totals.regPay, color: 'var(--green)', note: money(d.totals.regPay) }, { label: t('otPay'), value: d.totals.otPay, color: '#c0574f', note: money(d.totals.otPay) }], money(Math.round(d.totals.total)).replace(/[.,]00(?=\D*$)/, ''), t('totalPay'));
     var max = Math.max.apply(null, d.rows.map(function (r) { return r.total; })) || 1;
     var bars = d.rows.map(function (r) {
-      return '<div class="sbar wide"><span>' + esc(r.w.name) + '</span><div class="bar tall"><i style="width:' + (r.regPay / max * 100).toFixed(1) + '%;background:var(--green)"></i><i style="width:' + (r.otPay / max * 100).toFixed(1) + '%;background:#c0574f"></i></div><span class="num">' + esc(money(r.total)) + '</span></div>';
+      return '<div class="sbar wide dr"' + dattr('worker|' + r.w.id) + '><span>' + esc(r.w.name) + '</span><div class="bar tall"><i style="width:' + (r.regPay / max * 100).toFixed(1) + '%;background:var(--green)"></i><i style="width:' + (r.otPay / max * 100).toFixed(1) + '%;background:#c0574f"></i></div><span class="num">' + esc(money(r.total)) + '</span></div>';
     }).join('') + '<div class="legend"><span><i class="dot" style="background:var(--green)"></i>' + esc(t('regPay')) + '</span><span><i class="dot" style="background:#c0574f"></i>' + esc(t('otPay')) + '</span></div>';
     var weeks = weeklyData(list).reverse();
     var wchart = columns(weeks.map(function (wk) {
-      return { label: fmtDay(parseYmd(wk.monday)), segs: [
+      return { label: fmtDay(parseYmd(wk.monday)), drill: 'week|' + wk.monday, segs: [
         { v: wk.total - wk.ot, color: 'var(--green)', title: t('regHours') + ': ' + fmtHours(round2(wk.total - wk.ot)) + ' h' },
         { v: wk.ot, color: '#c0574f', title: t('otHours') + ': ' + fmtHours(wk.ot) + ' h' }] };
     }), [{ label: t('regHours'), color: 'var(--green)' }, { label: t('otHours'), color: '#c0574f' }]);
@@ -927,12 +931,149 @@
     d.rows.forEach(function (r) { r.otWeeks.forEach(function (x) { otw.push({ w: r.w, x: x }); }); });
     otw.sort(function (a, b) { return b.x.monday.localeCompare(a.x.monday); });
     var otList = otw.length ? '<ul class="list">' + otw.map(function (o) {
-      return '<li><div class="l"><div>' + esc(o.w.name) + '</div><div class="muted">' + esc(t('otWeekRow', { date: fmtDayLong(o.x.monday), h: fmtHours(o.x.h), ot: fmtHours(o.x.ot) })) + '</div></div><div class="r"><span class="pill bad">+' + fmtHours(o.x.ot) + ' h</span></div></li>';
+      return '<li class="dr"' + dattr('ww|' + o.x.monday + '|' + o.w.id) + '><div class="l"><div>' + esc(o.w.name) + '</div><div class="muted">' + esc(t('otWeekRow', { date: fmtDayLong(o.x.monday), h: fmtHours(o.x.h), ot: fmtHours(o.x.ot) })) + '</div></div><div class="r"><span class="pill bad">+' + fmtHours(o.x.ot) + ' h</span></div></li>';
     }).join('') + '</ul>' : '<p class="muted">' + esc(t('noOt', { n: lim })) + '</p>';
-    return '<div class="cols"><section class="card"><h3>' + esc(t('payMix')) + '</h3>' + pie + '</section><section class="card"><h3>' + esc(t('payByWorker')) + '</h3>' + bars + '</section></div>' +
+    return '<p class="hint top">' + esc(t('drillHint')) + '</p><div class="cols"><section class="card"><h3>' + esc(t('payMix')) + '</h3>' + pie + '</section><section class="card"><h3>' + esc(t('payByWorker')) + '</h3>' + bars + '</section></div>' +
       '<div class="cols"><section class="card"><h3>' + esc(t('hoursOtWeek')) + '</h3>' + wchart + '</section><section class="card"><h3>' + esc(t('otWeeks')) + '</h3>' + otList + '</section></div>' +
       setting +
       '<section class="card"><h3>' + esc(t('details')) + '</h3><p class="sub">' + esc(t('rateNote')) + '</p><div class="tblwrap"><table class="tbl wages"><thead><tr><th class="name">' + esc(t('worker')) + '</th><th class="num">' + esc(t('rate')) + '</th><th class="num">' + esc(t('hours')) + '</th><th class="num">' + esc(t('regular')) + '</th><th class="num">' + esc(t('ot')) + '</th><th class="num">' + esc(t('regPay')) + '</th><th class="num">' + esc(t('otPay')) + '</th><th class="num">' + esc(t('totalPay')) + '</th></tr></thead><tbody>' + rows + '</tbody></table></div></section>';
+  }
+
+  // ---------- Drill-down ----------
+  // Keys: week|YYYY-MM-DD, ww|YYYY-MM-DD|workerId, worker|workerId, client|name, site|siteId
+  function drillView(key) {
+    var i = key.indexOf('|'), kind = key.slice(0, i), rest = key.slice(i + 1), parts = rest.split('|');
+    var all = reportEntries(), lim = otLimit(), html = '', title = '';
+    var sum = function (l) { return round2(sumOf(l, entryHours)); };
+    function shiftList(l) {
+      l = l.slice().sort(function (a, b) { return (b.date + b.start).localeCompare(a.date + a.start); });
+      return l.length ? '<ul class="list">' + l.map(function (e) {
+        var s = site(e.siteId), w = worker(e.workerId);
+        return '<li><div class="l"><div>' + esc(fmtDate(e.date)) + ' \u00b7 ' + esc(w.name) + '</div><div class="muted">' + esc(s.name + ' \u00b7 ' + (s.client || '')) + ' \u00b7 ' + esc(fmtTime(e.start)) + ' \u2013 ' + esc(fmtTime(e.end)) +
+          (e.breakMin ? ' \u00b7 ' + e.breakMin + ' min' : '') + (e.notes ? '<br>' + esc(e.notes) : '') + '</div></div><div class="r"><div><b>' + fmtHours(entryHours(e)) + ' h</b></div>' + pill(e.inCheck, e.method) + '</div></li>';
+      }).join('') + '</ul>' : '<p class="muted">' + esc(t('noShifts')) + '</p>';
+    }
+    function card(h, body) { return '<section class="dcard">' + (h ? '<h3>' + esc(h) + '</h3>' : '') + body + '</section>'; }
+    function stats(items) {
+      return '<div class="stats dstats">' + items.map(function (x) {
+        return '<div class="stat"><div class="n' + (x[2] ? ' bad' : '') + '">' + esc(x[0]) + '</div><div class="t">' + esc(x[1]) + '</div></div>';
+      }).join('') + '</div>';
+    }
+    // Weekly stacked columns for a list of entries, split by a key (site name, worker name)
+    function weekCols(l, colorOf, segKeyOf, segDrill, colDrill) {
+      var weeks = {};
+      l.forEach(function (e) { var m = ymd(mondayOf(e.date)); (weeks[m] = weeks[m] || []).push(e); });
+      return Object.keys(weeks).sort().map(function (m) {
+        var groups = {};
+        weeks[m].forEach(function (e) { var k = segKeyOf(e); groups[k] = (groups[k] || 0) + entryHours(e); });
+        return { label: fmtDay(parseYmd(m)), drill: colDrill ? colDrill(m) : null, segs: Object.keys(groups).map(function (k) {
+          return { v: groups[k], color: colorOf(k), title: k + ': ' + fmtHours(round2(groups[k])) + ' h', drill: segDrill ? segDrill(m, k) : null };
+        }) };
+      });
+    }
+    function dayLabel(d) { return d.toLocaleDateString(loc(), { weekday: 'short' }) + ' ' + d.getDate(); }
+    function workerByName(name) { return db.workers.filter(function (x) { return x.name === name; })[0]; }
+
+    if (kind === 'week') {
+      var m = parts[0], mon = parseYmd(m), wl = all.filter(function (e) { return ymd(mondayOf(e.date)) === m; });
+      title = t('weekOf', { date: fmtDayLong(m) });
+      var days = []; for (var d = 0; d < 7; d++) days.push(addDays(mon, d));
+      var ws = db.workers.filter(function (w) { return wl.some(function (e) { return e.workerId === w.id; }); });
+      var cols = days.map(function (day) {
+        var ds = ymd(day);
+        return { label: dayLabel(day), segs: ws.map(function (w) {
+          var h = sumOf(wl.filter(function (e) { return e.workerId === w.id && e.date === ds; }), entryHours);
+          return { v: h, color: workerColor(w), title: w.name + ': ' + fmtHours(round2(h)) + ' h', drill: 'ww|' + m + '|' + w.id };
+        }) };
+      });
+      var rows = ws.map(function (w) {
+        var h = sum(wl.filter(function (e) { return e.workerId === w.id; }));
+        return { name: w.name, total: h, ot: round2(Math.max(0, h - lim)), color: workerColor(w), drill: 'ww|' + m + '|' + w.id };
+      });
+      var maxH = Math.max(lim + 8, Math.max.apply(null, rows.map(function (r) { return r.total; }).concat([0])));
+      var byC = clientList().map(function (c) {
+        var l = wl.filter(function (e) { return clientOf(e.siteId) === c; });
+        return { label: c, value: sum(l), color: clientColor(c), drill: 'client|' + c, note: fmtHours(sum(l)) + ' h' };
+      }).filter(function (x) { return x.value; });
+      var otT = round2(sumOf(rows, function (r) { return r.ot; }));
+      html = stats([[fmtHours(sum(wl)), t('hours')], [String(wl.length), t('kShifts')], [fmtHours(otT), t('kOt'), otT > 0]]) +
+        card(t('byDay'), columns(cols, ws.map(function (w) { return { label: w.name, color: workerColor(w), drill: 'ww|' + m + '|' + w.id }; }))) +
+        card(t('hoursByWorker'), otBars(rows, lim, maxH) + '<p class="hint">' + esc(t('tapWorker')) + '</p>') +
+        (byC.length ? card(t('byClientWeek'), donut(byC, fmtHours(Math.round(sum(wl))) + ' h', t('hours'))) : '');
+    } else if (kind === 'ww' || kind === 'worker') {
+      var w = worker(kind === 'ww' ? parts[1] : parts[0]);
+      if (!w) return { title: '', html: '' };
+      var l = all.filter(function (e) { return e.workerId === w.id && (kind === 'worker' || ymd(mondayOf(e.date)) === parts[0]); });
+      title = w.name + (kind === 'ww' ? ' \u00b7 ' + t('weekOf', { date: fmtDayLong(parts[0]) }) : '');
+      var wkTotals = {};
+      l.forEach(function (e) { var mm = ymd(mondayOf(e.date)); wkTotals[mm] = (wkTotals[mm] || 0) + entryHours(e); });
+      var otW = round2(sumOf(Object.keys(wkTotals), function (k) { return Math.max(0, wkTotals[k] - lim); })), hrs = sum(l), rt = rateOf(w);
+      var pay = round2((hrs - otW) * rt + otW * rt * 1.5);
+      html = stats([[fmtHours(hrs), t('hours')], [String(l.length), t('kShifts')], [fmtHours(otW), t('kOt'), otW > 0], [money(pay), t('estPay')]]);
+      if (kind === 'ww') {
+        var mon2 = parseYmd(parts[0]), dcols = [];
+        for (var k = 0; k < 7; k++) {
+          var dd = addDays(mon2, k), dss = ymd(dd), hh = sumOf(l.filter(function (e) { return e.date === dss; }), entryHours);
+          dcols.push({ label: dayLabel(dd), segs: [{ v: hh, color: workerColor(w), title: fmtHours(round2(hh)) + ' h' }] });
+        }
+        html += card(t('byDay'), columns(dcols)) + card(t('shiftsList'), shiftList(l));
+      } else {
+        var cols2 = Object.keys(wkTotals).sort().map(function (mm) {
+          var tot = wkTotals[mm], ot = Math.max(0, tot - lim);
+          return { label: fmtDay(parseYmd(mm)), drill: 'ww|' + mm + '|' + w.id, segs: [
+            { v: tot - ot, color: workerColor(w), title: t('regHours') + ': ' + fmtHours(round2(tot - ot)) + ' h' },
+            { v: ot, color: 'var(--bad)', title: t('otHours') + ': ' + fmtHours(round2(ot)) + ' h' }] };
+        });
+        var bySite = db.sites.map(function (s) {
+          var sl = l.filter(function (e) { return e.siteId === s.id; });
+          return { label: s.name + ' \u00b7 ' + s.client, value: sum(sl), color: clientColor(s.client), drill: 'site|' + s.id, note: fmtHours(sum(sl)) + ' h' };
+        }).filter(function (x) { return x.value; });
+        html += card(t('perWeekWorker'), columns(cols2, [{ label: t('regHours'), color: workerColor(w) }, { label: t('otHours'), color: 'var(--bad)' }]) + '<p class="hint">' + esc(t('drillHint')) + '</p>') +
+          (bySite.length ? card(t('sitesWorked'), donut(bySite, fmtHours(Math.round(hrs)) + ' h', t('hours'))) : '') +
+          card(t('recentShifts'), shiftList(l));
+      }
+    } else if (kind === 'client') {
+      var c = rest, cl = all.filter(function (e) { return clientOf(e.siteId) === c; });
+      title = c;
+      var sitesC = db.sites.filter(function (s) { return (s.client || '\u2014') === c; });
+      var siteColor = function (name) { var i2 = sitesC.map(function (s) { return s.name; }).indexOf(name); return ['#4a7a68', '#2f7fc1', '#e09a2b', '#8e6bbf'][(i2 < 0 ? 0 : i2) % 4]; };
+      var wcols = weekCols(cl, siteColor, function (e) { return site(e.siteId).name; },
+        function (mm, k) { var s2 = sitesC.filter(function (s) { return s.name === k; })[0]; return s2 ? 'site|' + s2.id : null; },
+        function (mm) { return 'week|' + mm; });
+      var wrows = db.workers.map(function (w2) {
+        return { name: w2.name, total: sum(cl.filter(function (e) { return e.workerId === w2.id; })), color: workerColor(w2), drill: 'worker|' + w2.id };
+      }).filter(function (r) { return r.total; });
+      var mx = Math.max.apply(null, wrows.map(function (x) { return x.total; }).concat([1]));
+      var cost = round2(sumOf(cl, function (e) { return entryHours(e) * rateOf(worker(e.workerId)); }));
+      html = stats([[fmtHours(sum(cl)), t('hours')], [String(cl.length), t('kShifts')], [money(cost), t('cost')]]) +
+        card(t('perWeek'), columns(wcols, sitesC.map(function (s) { return { label: s.name, color: siteColor(s.name), drill: 'site|' + s.id }; }))) +
+        card(t('workersCol'), '<div class="otbars">' + wrows.map(function (r) {
+          return '<div class="sbar wide dr"' + dattr(r.drill) + '><span>' + esc(r.name) + '</span><div class="bar tall"><i style="width:' + (r.total / mx * 100).toFixed(1) + '%;background:' + r.color + '"></i></div><span class="num">' + fmtHours(r.total) + ' h</span></div>';
+        }).join('') + '</div>');
+    } else if (kind === 'site') {
+      var st = site(parts[0]);
+      if (!st) return { title: '', html: '' };
+      var sl2 = all.filter(function (e) { return e.siteId === st.id; });
+      title = st.name + ' \u00b7 ' + st.client;
+      var scols = weekCols(sl2, function (name) { var ww = workerByName(name); return ww ? workerColor(ww) : '#999'; }, function (e) { return worker(e.workerId).name; },
+        function (mm, name) { var ww = workerByName(name); return ww ? 'ww|' + mm + '|' + ww.id : null; }, function (mm) { return 'week|' + mm; });
+      var wIn = db.workers.filter(function (x) { return sl2.some(function (e) { return e.workerId === x.id; }); });
+      var cost2 = round2(sumOf(sl2, function (e) { return entryHours(e) * rateOf(worker(e.workerId)); }));
+      html = stats([[fmtHours(sum(sl2)), t('hours')], [String(sl2.length), t('kShifts')], [money(cost2), t('cost')]]) +
+        card(t('perWeek'), columns(scols, wIn.map(function (x) { return { label: x.name, color: workerColor(x), drill: 'worker|' + x.id }; }))) +
+        card(t('recentShifts'), shiftList(sl2));
+    }
+    return { title: title, html: html };
+  }
+
+  function drillPanel() {
+    if (!drillStack.length) return '';
+    var v = drillView(drillStack[drillStack.length - 1]);
+    if (!v.title) { drillStack = []; return ''; }
+    return '<div class="drill-backdrop" data-drillclose></div><section class="drill" role="dialog" aria-modal="true" aria-label="' + esc(v.title) + '">' +
+      '<div class="drill-head">' + (drillStack.length > 1 ? '<button class="btn small secondary" type="button" data-drillback>\u2190 ' + esc(t('drillBack')) + '</button>' : '<span></span>') +
+      '<button class="iconbtn xbtn" type="button" data-drillclose aria-label="' + esc(t('close')) + '">\u2715</button></div>' +
+      '<h2>' + esc(v.title) + '</h2><p class="muted dsub">' + esc(reportPeriodLabel()) + '</p>' + v.html + '</section>';
   }
 
   function reportsPayload() {
@@ -974,10 +1115,23 @@
 
   function bindReports() {
     Array.prototype.forEach.call(document.querySelectorAll('[data-report]'), function (b) {
-      b.onclick = function () { report = b.getAttribute('data-report'); editSite = null; render(); };
+      b.onclick = function () { report = b.getAttribute('data-report'); editSite = null; drillStack = []; render(); };
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drill]'), function (n) {
+      var go = function (ev) {
+        ev.stopPropagation(); if (ev.preventDefault) ev.preventDefault();
+        var key = n.getAttribute('data-drill'), fromPanel = !!(n.closest && n.closest('.drill'));
+        if (!fromPanel) drillStack = [];
+        if (drillStack[drillStack.length - 1] !== key) drillStack.push(key);
+        render(); var p = document.querySelector('.drill'); if (p) { p.scrollTop = 0; var h = p.querySelector('h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } }
+      };
+      n.addEventListener('click', go);
+      n.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') go(ev); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drillclose]'), function (b) { b.onclick = function () { drillStack = []; render(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-drillback]'), function (b) { b.onclick = function () { drillStack.pop(); render(); }; });
     el('rPeriod').onchange = function () {
-      rf.period = this.value;
+      rf.period = this.value; drillStack = [];
       if (rf.period === 'custom' && (!rf.from || !rf.to)) { rf.from = ymd(weekStart(3)); rf.to = ymd(new Date()); }
       render();
     };
@@ -985,8 +1139,8 @@
       el('rFrom').onchange = function () { if (this.value) { rf.from = this.value; render(); } };
       el('rTo').onchange = function () { if (this.value) { rf.to = this.value; render(); } };
     }
-    el('rWorker').onchange = function () { rf.worker = this.value; render(); };
-    el('rClient').onchange = function () { rf.client = this.value; render(); };
+    el('rWorker').onchange = function () { rf.worker = this.value; drillStack = []; render(); };
+    el('rClient').onchange = function () { rf.client = this.value; drillStack = []; render(); };
     el('repXlsxBtn').onclick = downloadReports;
     Array.prototype.forEach.call(document.querySelectorAll('[data-editplan]'), function (b) {
       b.onclick = function () { editSite = b.getAttribute('data-editplan'); render(); var f = el('pHours'); if (f) f.focus(); };
@@ -1230,7 +1384,7 @@
     } else if (view === 'owner') {
       el('signOut').onclick = function () { setSession(null); view = 'login'; render(); };
       Array.prototype.forEach.call(document.querySelectorAll('[data-tab]'), function (b) {
-        b.onclick = function () { ownerTab = b.getAttribute('data-tab'); render(); };
+        b.onclick = function () { ownerTab = b.getAttribute('data-tab'); drillStack = []; render(); };
       });
       if (el('fWorker')) {
         el('fWorker').onchange = function () { filters.worker = this.value; render(); };
@@ -1256,6 +1410,7 @@
     if (reset) reset.onclick = function () { db = makeSample(); save(); filters = { worker: 'all', period: 'all' }; editSite = null; toast(t('resetToast')); render(); };
   }
 
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && drillStack.length) { drillStack = []; render(); } });
   el('langBtn').onclick = function () { lang = lang === 'fr' ? 'en' : 'fr'; localStorage.setItem(LANG_KEY, lang); render(); };
   load();
   render();
