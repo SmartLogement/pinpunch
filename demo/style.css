@@ -10,7 +10,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,
 button,input,select,textarea{font:inherit;color:inherit}
 .hero{background:linear-gradient(120deg,#5b8a77,#8fb8a6);color:#fff;padding:18px 16px 70px}
 .hero-inner{max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px}
-.logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.22);display:grid;place-items:center;font-weight:800;font-size:18px;flex:none}
+.logo{width:44px;height:44px;border-radius:12px;display:block;flex:none;overflow:hidden}.logo img{width:44px;height:44px;display:block}
 .hero h1{margin:0;font-size:19px;line-height:1.2}
 .hero p{margin:2px 0 0;font-size:14px;opacity:.92}
 .hero .spacer{flex:1}

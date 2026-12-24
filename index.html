@@ -3,165 +3,281 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PinPunch: staff hours from every job site</title>
-<meta name="description" content="PinPunch lets field workers punch in with a PIN at the client site. Owners see every shift, with a location check. English and French. Free 30-day pilot.">
-<meta name="theme-color" content="#4a7a68">
-<meta property="og:title" content="PinPunch: staff hours from every job site">
-<meta property="og:description" content="Workers punch in with a PIN at the client site. You see every shift. Free 30-day pilot.">
+<title>PinPunch: staff hours from every site</title>
+<meta name="description" content="PinPunch lets your team punch in with a 4-digit PIN at each work site. It checks they're really there and gives you clean hours and an Excel timesheet. English and French. Free 30-day pilot.">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="canonical" href="https://pinpunch.ca/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pinpunch.ca/">
+<meta property="og:title" content="PinPunch: staff hours from every site">
+<meta property="og:description" content="Your team punches in with a PIN at each site. You see every shift and download the timesheet. Free 30-day pilot.">
+<meta property="og:image" content="https://pinpunch.ca/assets/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<style>
-:root{--green:#4a7a68;--green-dark:#3d6757;--soft:#e6f0eb;--bg:#f6faf8;--text:#14231d;--muted:#55665f;--line:#d8e3de}
-*{box-sizing:border-box}html,body{margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Arial,sans-serif;color:var(--text);background:var(--bg);line-height:1.5;font-size:17px}
-a{color:var(--green-dark)}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-nav{display:flex;align-items:center;gap:10px;padding:16px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none;color:var(--text)}
-.brand img{width:34px;height:34px}
-nav .sp{flex:1}
-.lang{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;cursor:pointer;font-size:14px}
-.hero{background:linear-gradient(120deg,#5b8a77,#8fb8a6);color:#fff}
-.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center;padding:44px 20px 56px}
-.hero h1{font-size:42px;line-height:1.1;margin:0 0 14px}
-.hero p.lead{font-size:19px;margin:0 0 22px;opacity:.95}
-.cta{display:inline-block;background:#fff;color:var(--green-dark);font-weight:800;padding:15px 24px;border-radius:14px;text-decoration:none;font-size:18px;box-shadow:0 6px 18px rgba(0,0,0,.12)}
-.cta2{display:inline-block;color:#fff;font-weight:700;margin-left:14px;text-decoration:underline}
-.note{font-size:14px;opacity:.9;margin-top:12px}
-.phone{background:#fff;color:var(--text);border-radius:28px;padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.18);max-width:320px;margin:0 auto}
-.phone .bar{background:linear-gradient(120deg,#5b8a77,#8fb8a6);border-radius:16px;color:#fff;padding:14px;font-weight:700}
-.phone .bar small{display:block;font-weight:500;opacity:.9}
-.phone .sel{border:1px solid var(--line);border-radius:12px;padding:11px;margin:14px 0 10px;font-size:15px}
-.phone .btn{background:var(--green);color:#fff;text-align:center;font-weight:800;border-radius:14px;padding:16px;font-size:19px}
-.phone .ok{background:#e3f4ea;color:#1f7a4d;border-radius:12px;padding:12px;margin-top:12px;font-size:14px}
-.phone .ok b{display:block;font-size:16px}
-section{padding:52px 0}
-h2{font-size:30px;margin:0 0 10px;line-height:1.2}
-.sub{color:var(--muted);margin:0 0 26px;max-width:640px}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
-.card .num{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--green-dark);display:grid;place-items:center;font-weight:800;margin-bottom:10px}
-.card h3{margin:0 0 6px;font-size:18px}
-.card p{margin:0;color:var(--muted);font-size:16px}
-.tags{display:flex;flex-wrap:wrap;gap:10px}
-.tags span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:600;font-size:15px}
-.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.pilot{background:var(--soft);border-radius:20px;padding:30px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}
-.pilot ul{margin:10px 0 0;padding-left:20px;color:var(--text)}
-.pilot .cta{background:var(--green);color:#fff}
-footer{padding:28px 0 40px;color:var(--muted);font-size:14px;text-align:center}
-[data-fr]{display:none}
-html[lang="fr"] [data-en]{display:none}
-html[lang="fr"] [data-fr]{display:revert}
-@media (max-width:820px){
-  .hero .wrap{grid-template-columns:1fr;padding:30px 20px 40px}
-  .hero h1{font-size:32px}
-  .grid3{grid-template-columns:1fr}
-  .pilot{grid-template-columns:1fr;padding:22px}
-  .cta2{display:block;margin:14px 0 0}
-  section{padding:40px 0}
-  h2{font-size:26px}
-}
-</style>
+<link rel="icon" href="assets/icons/icon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+<link rel="stylesheet" href="assets/site.css?v=1">
 </head>
 <body>
-<header class="hero">
-  <div class="wrap" style="padding-top:0;padding-bottom:0;display:block">
-    <nav>
-      <a class="brand" href="./" style="color:#fff"><img src="favicon.svg" alt="">PinPunch</a>
-      <span class="sp"></span>
-      <button class="lang" id="lang" type="button" aria-label="Fran&ccedil;ais / English">FR</button>
+
+<header class="top" id="top">
+  <div class="wrap nav">
+    <a class="brand" href="./" aria-label="PinPunch"><img src="favicon.svg" alt="" width="34" height="34"><span>PinPunch</span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#how"><span data-en>How it works</span><span data-fr>Fonctionnement</span></a>
+      <a href="#features"><span data-en>Features</span><span data-fr>Fonctions</span></a>
+      <a href="#video"><span data-en>Video</span><span data-fr>Vid&eacute;o</span></a>
+      <a href="#pilot"><span data-en>Free pilot</span><span data-fr>Essai gratuit</span></a>
+      <a href="#contact"><span data-en>Contact</span><span data-fr>Contact</span></a>
     </nav>
+    <span class="sp"></span>
+    <button class="lang" id="lang" type="button" aria-label="Fran&ccedil;ais / English">FR</button>
+    <a class="btn btn-sm btn-light hide-sm" href="demo/" data-keep-lang><span data-en>Try the demo</span><span data-fr>Essayer la d&eacute;mo</span></a>
   </div>
-  <div class="wrap">
-    <div>
-      <h1><span data-en>Your crew's hours from every job site. No paper, no texts.</span><span data-fr>Les heures de votre &eacute;quipe sur chaque chantier. Sans papier ni textos.</span></h1>
-      <p class="lead"><span data-en>Workers punch in with a 4-digit PIN at the client's home or site. PinPunch checks they're really there, and you see every shift, ready for payroll and invoicing.</span><span data-fr>Vos employ&eacute;s pointent avec un NIP &agrave; 4 chiffres chez le client ou sur le chantier. PinPunch v&eacute;rifie qu'ils y sont vraiment, et vous voyez chaque quart, pr&ecirc;t pour la paie et la facturation.</span></p>
-      <a class="cta" href="demo/"><span data-en>Try the demo</span><span data-fr>Essayer la d&eacute;mo</span></a>
-      <a class="cta2" href="#pilot"><span data-en>Free 30-day pilot</span><span data-fr>Essai gratuit de 30 jours</span></a>
-      <p class="note"><span data-en>No app to download. Works on any phone. English and French.</span><span data-fr>Rien &agrave; t&eacute;l&eacute;charger. Fonctionne sur tout cellulaire. Fran&ccedil;ais et anglais.</span></p>
+
+  <div class="wrap hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><span data-en>Time tracking for teams on the move</span><span data-fr>Le suivi des heures pour les &eacute;quipes mobiles</span></p>
+      <h1><span data-en>Know who's on site, and for how long.</span><span data-fr>Sachez qui est sur place, et pour combien de temps.</span></h1>
+      <p class="lead"><span data-en>Your team punches in with a 4-digit PIN at each work site. PinPunch checks they're really there, keeps every shift in one place, and hands you a timesheet ready for payroll and invoicing.</span><span data-fr>Votre &eacute;quipe pointe avec un NIP &agrave; 4 chiffres sur chaque lieu de travail. PinPunch v&eacute;rifie qu'elle y est vraiment, garde chaque quart au m&ecirc;me endroit et vous remet une feuille de temps pr&ecirc;te pour la paie et la facturation.</span></p>
+      <div class="actions">
+        <a class="btn btn-primary" href="demo/" data-keep-lang><span data-en>Try the live demo</span><span data-fr>Essayer la d&eacute;mo</span></a>
+        <a class="btn btn-ghost" href="#video"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8l6 4-6 4z" fill="currentColor"/></svg><span data-en>Watch the 30-second video</span><span data-fr>Voir la vid&eacute;o de 30 secondes</span></a>
+      </div>
+      <ul class="ticks">
+        <li><span data-en>No app to install</span><span data-fr>Rien &agrave; installer</span></li>
+        <li><span data-en>English and French</span><span data-fr>Fran&ccedil;ais et anglais</span></li>
+        <li><span data-en>Free 30-day pilot</span><span data-fr>Essai gratuit de 30 jours</span></li>
+      </ul>
     </div>
-    <div class="phone" aria-hidden="true">
-      <div class="bar">PinPunch<small><span data-en>Hi Maria</span><span data-fr>Bonjour Maria</span></small></div>
-      <div class="sel">Site 2 &mdash; <span data-en>Sample site, midtown</span><span data-fr>Site fictif, centre-nord</span></div>
-      <div class="btn"><span data-en>Punch in</span><span data-fr>Pointer l'arriv&eacute;e</span></div>
-      <div class="ok"><b><span data-en>You're at Site 2</span><span data-fr>Vous &ecirc;tes &agrave; Site 2</span></b><span data-en>42 m from the site. Your shift has started.</span><span data-fr>&Agrave; 42 m du site. Votre quart a commenc&eacute;.</span></div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="glow"></div>
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="app-bar"><b>PinPunch</b><small><span data-en>Hi Maria</span><span data-fr>Bonjour Maria</span></small></div>
+          <div class="field"><span class="dot"></span>Site 2 <em>&middot; <span data-en>sample site</span><span data-fr>site fictif</span></em></div>
+          <div class="punch"><span data-en>Punch in</span><span data-fr>Pointer l'arriv&eacute;e</span></div>
+          <div class="ok">
+            <svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1f9d63"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b><span data-en>You're at Site 2</span><span data-fr>Vous &ecirc;tes au Site 2</span></b><small><span data-en>42 m away. Shift started 9:02 AM.</span><span data-fr>&Agrave; 42 m. Quart commenc&eacute; &agrave; 9 h 02.</span></small></div>
+          </div>
+          <div class="mini">
+            <div><small><span data-en>This week</span><span data-fr>Cette semaine</span></small><b>31.5 h</b></div>
+            <div><small><span data-en>Sites</span><span data-fr>Sites</span></small><b>3</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="float f1"><span class="pill ok-pill"><span data-en>At site</span><span data-fr>Sur place</span></span><span>Site 1 &middot; 18 m</span></div>
+      <div class="float f2"><span class="xls">XLS</span><span><b><span data-en>Timesheet ready</span><span data-fr>Feuille de temps pr&ecirc;te</span></b><small><span data-en>5 workers &middot; 4 sites</span><span data-fr>5 employ&eacute;s &middot; 4 sites</span></small></span></div>
     </div>
   </div>
 </header>
 
-<section>
+<section class="strip">
+  <div class="wrap strip-in">
+    <div><b>4</b><span><span data-en>digits to punch in</span><span data-fr>chiffres pour pointer</span></span></div>
+    <div><b>150 m</b><span><span data-en>site check radius</span><span data-fr>rayon de v&eacute;rification</span></span></div>
+    <div><b>0</b><span><span data-en>apps to download</span><span data-fr>appli &agrave; t&eacute;l&eacute;charger</span></span></div>
+    <div><b>1</b><span><span data-en>click to the Excel timesheet</span><span data-fr>clic vers la feuille Excel</span></span></div>
+  </div>
+</section>
+
+<section id="video" class="video-sec">
   <div class="wrap">
-    <h2><span data-en>How it works</span><span data-fr>Comment &ccedil;a marche</span></h2>
-    <p class="sub"><span data-en>Set up in a day. We load your staff and client sites for you.</span><span data-fr>Pr&ecirc;t en une journ&eacute;e. Nous ajoutons vos employ&eacute;s et vos sites pour vous.</span></p>
-    <div class="grid3">
-      <div class="card"><div class="num">1</div><h3><span data-en>Add your team and sites</span><span data-fr>Ajoutez votre &eacute;quipe et vos sites</span></h3><p><span data-en>Each worker gets a PIN. Each client home or job site gets a spot on the map.</span><span data-fr>Chaque employ&eacute; re&ccedil;oit un NIP. Chaque domicile ou chantier a sa place sur la carte.</span></p></div>
-      <div class="card"><div class="num">2</div><h3><span data-en>They punch in on site</span><span data-fr>Ils pointent sur place</span></h3><p><span data-en>One tap starts the shift. The phone checks they're within 150 m of the site, and flags it if not.</span><span data-fr>Un toucher d&eacute;marre le quart. Le cellulaire v&eacute;rifie qu'ils sont &agrave; moins de 150 m du site, sinon c'est signal&eacute;.</span></p></div>
-      <div class="card"><div class="num">3</div><h3><span data-en>You get clean hours</span><span data-fr>Vous obtenez des heures claires</span></h3><p><span data-en>See who's on shift now, hours per worker and site, and download a timesheet for payroll.</span><span data-fr>Voyez qui est en quart, les heures par employ&eacute; et par site, et t&eacute;l&eacute;chargez la feuille de temps pour la paie.</span></p></div>
+    <div class="head center">
+      <p class="eyebrow dark"><span data-en>See it in 30 seconds</span><span data-fr>En 30 secondes</span></p>
+      <h2><span data-en>From punch-in to payroll, in one short video</span><span data-fr>Du pointage &agrave; la paie, en une courte vid&eacute;o</span></h2>
+      <p class="sub"><span data-en>A worker punches in at the site, you see the shift live, and the timesheet downloads in one click.</span><span data-fr>Un employ&eacute; pointe sur place, vous voyez le quart en direct, et la feuille de temps se t&eacute;l&eacute;charge en un clic.</span></p>
+    </div>
+    <div class="player">
+      <video id="demoVideo" controls playsinline preload="metadata" poster="assets/pinpunch-demo-poster.jpg">
+        <source src="assets/pinpunch-demo.mp4" type="video/mp4">
+      </video>
+    </div>
+    <p class="center small muted"><span data-en>Prefer to try it yourself?</span><span data-fr>Vous pr&eacute;f&eacute;rez essayer vous-m&ecirc;me?</span> <a href="demo/" data-keep-lang><span data-en>Open the live demo</span><span data-fr>Ouvrez la d&eacute;mo</span></a>. <span data-fr>(Vid&eacute;o en anglais.)</span></p>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow dark"><span data-en>How it works</span><span data-fr>Fonctionnement</span></p>
+      <h2><span data-en>Up and running in a day</span><span data-fr>En marche en une journ&eacute;e</span></h2>
+      <p class="sub"><span data-en>We set it up with you, so your team can start on the next shift.</span><span data-fr>Nous l'installons avec vous, pour que votre &eacute;quipe commence d&egrave;s le prochain quart.</span></p>
+    </div>
+    <ol class="steps">
+      <li>
+        <span class="num">1</span>
+        <h3><span data-en>Add your team and sites</span><span data-fr>Ajoutez votre &eacute;quipe et vos sites</span></h3>
+        <p><span data-en>Each person gets a 4-digit PIN. Each work site gets its spot on the map.</span><span data-fr>Chaque personne re&ccedil;oit un NIP &agrave; 4 chiffres. Chaque lieu de travail a sa place sur la carte.</span></p>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <h3><span data-en>They punch in on site</span><span data-fr>Ils pointent sur place</span></h3>
+        <p><span data-en>One tap starts the shift. The phone confirms they're within 150 m of the site, or flags it if they're not.</span><span data-fr>Un toucher d&eacute;marre le quart. Le cellulaire confirme qu'ils sont &agrave; moins de 150 m du site, ou le signale sinon.</span></p>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <h3><span data-en>You get clean hours</span><span data-fr>Vous obtenez des heures claires</span></h3>
+        <p><span data-en>See who's working right now, hours by person and site, and download the timesheet for payroll and invoicing.</span><span data-fr>Voyez qui travaille en ce moment, les heures par personne et par site, et t&eacute;l&eacute;chargez la feuille de temps pour la paie et la facturation.</span></p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="features" class="alt">
+  <div class="wrap">
+    <div class="head">
+      <p class="eyebrow dark"><span data-en>Features</span><span data-fr>Fonctions</span></p>
+      <h2><span data-en>Everything you need, nothing your team has to learn</span><span data-fr>Tout ce qu'il faut, rien &agrave; apprendre pour votre &eacute;quipe</span></h2>
+    </div>
+    <div class="features">
+      <article class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="5" rx="1.5"/><rect x="9.5" y="3" width="5" height="5" rx="1.5"/><rect x="16" y="3" width="5" height="5" rx="1.5"/><rect x="3" y="9.5" width="5" height="5" rx="1.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.5"/><rect x="16" y="9.5" width="5" height="5" rx="1.5"/><rect x="9.5" y="16" width="5" height="5" rx="1.5"/></svg></span>
+        <h3><span data-en>4-digit PIN</span><span data-fr>NIP &agrave; 4 chiffres</span></h3>
+        <p><span data-en>No usernames or passwords to forget. Type the PIN and you're in.</span><span data-fr>Aucun nom d'utilisateur ni mot de passe &agrave; oublier. On tape le NIP et c'est parti.</span></p>
+      </article>
+      <article class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" class="cut"/></svg></span>
+        <h3><span data-en>Right-site check</span><span data-fr>V&eacute;rification du bon site</span></h3>
+        <p><span data-en>Every shift shows "At site" or "Off-site" with the distance, so your records hold up.</span><span data-fr>Chaque quart indique &laquo; Sur place &raquo; ou &laquo; Hors site &raquo; avec la distance, pour des relev&eacute;s solides.</span></p>
+      </article>
+      <article class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18" class="line"/><path d="M8 13h3M8 16h6" class="line"/></svg></span>
+        <h3><span data-en>All hours in one place</span><span data-fr>Toutes les heures au m&ecirc;me endroit</span></h3>
+        <p><span data-en>Who's on shift now, today's hours, and totals by person, site and period.</span><span data-fr>Qui est en quart, les heures du jour et les totaux par personne, site et p&eacute;riode.</span></p>
+      </article>
+      <article class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M8.5 11l4 6M12.5 11l-4 6" class="line"/></svg></span>
+        <h3><span data-en>Excel timesheet</span><span data-fr>Feuille de temps Excel</span></h3>
+        <p><span data-en>One click gives you a clean summary and full shift list for payroll and client invoices.</span><span data-fr>Un clic vous donne un r&eacute;sum&eacute; clair et la liste des quarts pour la paie et les factures.</span></p>
+      </article>
+      <article class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4" class="line"/></svg></span>
+        <h3><span data-en>No app to install</span><span data-fr>Rien &agrave; installer</span></h3>
+        <p><span data-en>Works in the browser on any phone. No app store, no accounts, no training day.</span><span data-fr>Fonctionne dans le navigateur de tout cellulaire. Aucune boutique d'applis, aucun compte, aucune formation.</span></p>
+      </article>
+      <article class="feat">
+        <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 5h10M8 3v2M5 5c1 4 4 7 7 8M11 5c-1 4-4 7-7 8" class="line"/><path d="M13 21l4-9 4 9M14.5 18h5" class="line"/></svg></span>
+        <h3><span data-en>English and French</span><span data-fr>Fran&ccedil;ais et anglais</span></h3>
+        <p><span data-en>Each person picks their language, and the timesheet follows.</span><span data-fr>Chacun choisit sa langue, et la feuille de temps suit.</span></p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="owner">
+  <div class="wrap split">
+    <div>
+      <p class="eyebrow dark"><span data-en>For the owner</span><span data-fr>Pour le propri&eacute;taire</span></p>
+      <h2><span data-en>Your whole team, on one screen</span><span data-fr>Toute votre &eacute;quipe, sur un seul &eacute;cran</span></h2>
+      <p class="sub"><span data-en>Stop chasing texts and paper sheets at the end of the week. Everything is already added up.</span><span data-fr>Fini de courir apr&egrave;s les textos et les feuilles papier en fin de semaine. Tout est d&eacute;j&agrave; additionn&eacute;.</span></p>
+      <ul class="checks">
+        <li><span data-en>See who's on shift right now, and where</span><span data-fr>Voyez qui est en quart en ce moment, et o&ugrave;</span></li>
+        <li><span data-en>Spot an off-site punch-in at a glance</span><span data-fr>Rep&eacute;rez d'un coup d'&oelig;il un pointage hors site</span></li>
+        <li><span data-en>Filter by person or period, then download</span><span data-fr>Filtrez par personne ou p&eacute;riode, puis t&eacute;l&eacute;chargez</span></li>
+      </ul>
+    </div>
+    <div class="board" aria-hidden="true">
+      <div class="board-top"><b><span data-en>Today</span><span data-fr>Aujourd'hui</span></b><span class="pill ok-pill">3 <span data-en>on shift</span><span data-fr>en quart</span></span></div>
+      <table>
+        <thead><tr><th><span data-en>Worker</span><span data-fr>Employ&eacute;</span></th><th>Site</th><th><span data-en>Start</span><span data-fr>D&eacute;but</span></th><th><span data-en>Check</span><span data-fr>V&eacute;rif.</span></th></tr></thead>
+        <tbody>
+          <tr><td>Maria L.</td><td>Site 2</td><td>9:02</td><td><span class="pill ok-pill"><span data-en>At site</span><span data-fr>Sur place</span></span></td></tr>
+          <tr><td>James T.</td><td>Site 1</td><td>8:45</td><td><span class="pill ok-pill"><span data-en>At site</span><span data-fr>Sur place</span></span></td></tr>
+          <tr><td>Aisha K.</td><td>Site 4</td><td>9:30</td><td><span class="pill warn-pill"><span data-en>Off-site</span><span data-fr>Hors site</span></span></td></tr>
+          <tr><td>Daniel R.</td><td>Site 3</td><td>&mdash;</td><td><span class="muted"><span data-en>Off today</span><span data-fr>Cong&eacute;</span></span></td></tr>
+        </tbody>
+      </table>
+      <div class="board-foot"><span class="xls">XLS</span><span data-en>Download timesheet</span><span data-fr>T&eacute;l&eacute;charger la feuille de temps</span></div>
     </div>
   </div>
 </section>
 
 <section class="alt">
   <div class="wrap">
-    <h2><span data-en>Made for teams that work at the client's place</span><span data-fr>Pour les &eacute;quipes qui travaillent chez le client</span></h2>
-    <p class="sub"><span data-en>Small firms with 5 to 50 workers who move between homes, offices and job sites.</span><span data-fr>Les petites entreprises de 5 &agrave; 50 employ&eacute;s qui passent d'une maison, d'un bureau ou d'un chantier &agrave; l'autre.</span></p>
-    <div class="tags">
-      <span data-en>Home care and PSWs</span><span data-fr>Soins &agrave; domicile</span>
-      <span data-en>Cleaning crews</span><span data-fr>Entretien m&eacute;nager</span>
-      <span data-en>Snow removal and landscaping</span><span data-fr>D&eacute;neigement et paysagement</span>
-      <span data-en>Trades and renovation</span><span data-fr>M&eacute;tiers et r&eacute;novation</span>
-      <span data-en>Security guards</span><span data-fr>Agents de s&eacute;curit&eacute;</span>
-      <span data-en>Staffing agencies</span><span data-fr>Agences de placement</span>
-      <span data-en>Property maintenance</span><span data-fr>Entretien d'immeubles</span>
+    <div class="head center">
+      <p class="eyebrow dark"><span data-en>Who it's for</span><span data-fr>Pour qui</span></p>
+      <h2><span data-en>Built for any team that works across sites</span><span data-fr>Pour toute &eacute;quipe qui travaille sur plusieurs sites</span></h2>
+      <p class="sub"><span data-en>If your people start their day somewhere other than your office, PinPunch fits.</span><span data-fr>Si vos gens commencent leur journ&eacute;e ailleurs qu'&agrave; votre bureau, PinPunch convient.</span></p>
+    </div>
+    <div class="places">
+      <div class="place"><span class="ico"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><b><span data-en>Clients' homes</span><span data-fr>Domiciles des clients</span></b></div>
+      <div class="place"><span class="ico"><svg viewBox="0 0 24 24"><path d="M2 21h20M4 21V10l6-4v15M10 21V3l10 5v13" class="line"/></svg></span><b><span data-en>Job sites</span><span data-fr>Chantiers</span></b></div>
+      <div class="place"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h2M14 6h2M8 10h2M14 10h2M8 14h2M14 14h2M10 22v-4h4v4" class="cutline"/></svg></span><b><span data-en>Offices and buildings</span><span data-fr>Bureaux et immeubles</span></b></div>
+      <div class="place"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="7" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8 9l3 6M16 9l-3 6" class="line"/></svg></span><b><span data-en>Several locations a day</span><span data-fr>Plusieurs lieux par jour</span></b></div>
     </div>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <h2><span data-en>Why owners like it</span><span data-fr>Pourquoi les propri&eacute;taires l'aiment</span></h2>
-    <div class="grid3" style="margin-top:22px">
-      <div class="card"><h3><span data-en>Proof they were there</span><span data-fr>La preuve qu'ils y &eacute;taient</span></h3><p><span data-en>Every shift shows "At site" or "Off-site" with the distance, so visit records and invoices hold up.</span><span data-fr>Chaque quart indique &laquo; Sur place &raquo; ou &laquo; Hors site &raquo; avec la distance, pour des relev&eacute;s et des factures solides.</span></p></div>
-      <div class="card"><h3><span data-en>Nothing to install</span><span data-fr>Rien &agrave; installer</span></h3><p><span data-en>Workers open a link and type a PIN. No accounts, no app store, no training day.</span><span data-fr>Les employ&eacute;s ouvrent un lien et tapent un NIP. Aucun compte, aucune boutique d'applis, aucune formation.</span></p></div>
-      <div class="card"><h3><span data-en>Set up for you</span><span data-fr>Install&eacute; pour vous</span></h3><p><span data-en>We add your staff and sites, in English or French, and a real person answers when you need help.</span><span data-fr>Nous ajoutons vos employ&eacute;s et vos sites, en fran&ccedil;ais ou en anglais, et une vraie personne r&eacute;pond quand vous avez besoin d'aide.</span></p></div>
-    </div>
-  </div>
-</section>
-
-<section id="pilot" style="padding-top:0">
+<section id="pilot">
   <div class="wrap">
     <div class="pilot">
       <div>
-        <h2><span data-en>Try it free for 30 days</span><span data-fr>Essayez-le gratuitement pendant 30 jours</span></h2>
-        <ul>
-          <li><span data-en>Setup included: we load your staff and sites</span><span data-fr>Installation incluse : nous ajoutons vos employ&eacute;s et vos sites</span></li>
-          <li><span data-en>No card needed</span><span data-fr>Aucune carte requise</span></li>
+        <p class="eyebrow"><span data-en>Free 30-day pilot</span><span data-fr>Essai gratuit de 30 jours</span></p>
+        <h2><span data-en>Try it with your real team, free for 30 days</span><span data-fr>Essayez-le avec votre vraie &eacute;quipe, gratuitement pendant 30 jours</span></h2>
+        <ul class="checks light">
+          <li><span data-en>Setup included: we add your people and sites</span><span data-fr>Installation incluse : nous ajoutons vos gens et vos sites</span></li>
+          <li><span data-en>No card needed to start</span><span data-fr>Aucune carte requise pour commencer</span></li>
           <li><span data-en>Keep your timesheets if you stop</span><span data-fr>Vous gardez vos feuilles de temps si vous arr&ecirc;tez</span></li>
+          <li><span data-en>A real person answers, in English or French</span><span data-fr>Une vraie personne r&eacute;pond, en fran&ccedil;ais ou en anglais</span></li>
         </ul>
       </div>
-      <div>
-        <a class="cta" href="mailto:lorenzo@smartlogement.ca?subject=PinPunch%20pilot"><span data-en>Ask for a pilot</span><span data-fr>Demander un essai</span></a>
-        <p style="margin:12px 0 0;font-size:15px;color:var(--muted)"><span data-en>Or try the</span><span data-fr>Ou essayez la</span> <a href="demo/"><span data-en>demo first</span><span data-fr>d&eacute;mo d'abord</span></a>.</p>
+      <div class="pilot-cta">
+        <a class="btn btn-light btn-lg" href="#contact"><span data-en>Start my free pilot</span><span data-fr>Commencer mon essai</span></a>
+        <a class="btn btn-outline-light" href="demo/" data-keep-lang><span data-en>Try the demo first</span><span data-fr>Essayer la d&eacute;mo d'abord</span></a>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="faq" class="alt">
+  <div class="wrap narrow">
+    <div class="head center">
+      <h2><span data-en>Questions</span><span data-fr>Questions</span></h2>
+    </div>
+    <details>
+      <summary><span data-en>Do my workers need to download anything?</span><span data-fr>Mes employ&eacute;s doivent-ils t&eacute;l&eacute;charger quelque chose?</span></summary>
+      <p><span data-en>No. They open a link on their phone and type their PIN. It works on iPhone and Android.</span><span data-fr>Non. Ils ouvrent un lien sur leur cellulaire et tapent leur NIP. &Ccedil;a fonctionne sur iPhone et Android.</span></p>
+    </details>
+    <details>
+      <summary><span data-en>How does the site check work?</span><span data-fr>Comment fonctionne la v&eacute;rification du site?</span></summary>
+      <p><span data-en>When someone punches in, the phone shares its location once. PinPunch compares it with the site and marks the shift "At site" if they're within 150 m. It doesn't follow them during the shift.</span><span data-fr>Au pointage, le cellulaire partage sa position une fois. PinPunch la compare avec le site et marque le quart &laquo; Sur place &raquo; s'il est &agrave; moins de 150 m. Il ne suit personne pendant le quart.</span></p>
+    </details>
+    <details>
+      <summary><span data-en>What do I get for payroll?</span><span data-fr>Qu'est-ce que je re&ccedil;ois pour la paie?</span></summary>
+      <p><span data-en>An Excel file with a summary of hours by person and site, plus every shift with its start, end and site check.</span><span data-fr>Un fichier Excel avec un r&eacute;sum&eacute; des heures par personne et par site, et chaque quart avec son d&eacute;but, sa fin et la v&eacute;rification du site.</span></p>
+    </details>
+    <details>
+      <summary><span data-en>How long does setup take?</span><span data-fr>Combien de temps prend l'installation?</span></summary>
+      <p><span data-en>About a day. Send us your list of people and sites, and we load them for you.</span><span data-fr>Environ une journ&eacute;e. Envoyez-nous votre liste de gens et de sites, et nous les ajoutons pour vous.</span></p>
+    </details>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap narrow center">
+    <p class="eyebrow dark"><span data-en>Contact</span><span data-fr>Contact</span></p>
+    <h2><span data-en>Let's set up your pilot</span><span data-fr>Pr&eacute;parons votre essai</span></h2>
+    <p class="sub"><span data-en>Tell us how many people you have and where they work. We'll reply within one business day.</span><span data-fr>Dites-nous combien de personnes vous avez et o&ugrave; elles travaillent. Nous r&eacute;pondons en un jour ouvrable.</span></p>
+    <div class="actions center">
+      <a class="btn btn-primary btn-lg" href="mailto:lorenzo@smartlogement.ca?subject=PinPunch%20pilot"><span data-en>Email us</span><span data-fr>&Eacute;crivez-nous</span></a>
+      <a class="btn btn-ghost dark" href="demo/" data-keep-lang><span data-en>Try the demo</span><span data-fr>Essayer la d&eacute;mo</span></a>
+    </div>
+    <p class="mail"><a href="mailto:lorenzo@smartlogement.ca?subject=PinPunch">lorenzo@smartlogement.ca</a></p>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">PinPunch &middot; <span data-en>Made in Canada</span><span data-fr>Fait au Canada</span> &middot; <a href="mailto:lorenzo@smartlogement.ca?subject=PinPunch">lorenzo@smartlogement.ca</a></div>
+  <div class="wrap foot">
+    <a class="brand" href="./"><img src="favicon.svg" alt="" width="28" height="28"><span>PinPunch</span></a>
+    <span class="muted">&copy; 2026 PinPunch &middot; <span data-en>Made in Canada</span><span data-fr>Fait au Canada</span></span>
+    <span class="foot-links"><a href="demo/" data-keep-lang><span data-en>Demo</span><span data-fr>D&eacute;mo</span></a><a href="video/" data-keep-lang><span data-en>Video</span><span data-fr>Vid&eacute;o</span></a><a href="#contact">Contact</a></span>
+  </div>
 </footer>
 
-<script>
-(function(){
-  var KEY='pinpunch-lang';
-  var q=(location.search.match(/[?&]lang=(en|fr)/)||[])[1];if(q){try{localStorage.setItem(KEY,q);}catch(e){}}
-  var lang=q||localStorage.getItem(KEY)||((navigator.language||'en').slice(0,2)==='fr'?'fr':'en');
-  var btn=document.getElementById('lang');
-  function apply(){document.documentElement.lang=lang;btn.textContent=lang==='fr'?'EN':'FR';
-    document.title=lang==='fr'?'PinPunch : les heures de votre \u00e9quipe sur chaque chantier':'PinPunch: staff hours from every job site';}
-  btn.onclick=function(){lang=lang==='fr'?'en':'fr';localStorage.setItem(KEY,lang);apply();};
-  apply();
-})();
-</script>
+<script src="assets/site.js?v=1"></script>
 </body>
 </html>
